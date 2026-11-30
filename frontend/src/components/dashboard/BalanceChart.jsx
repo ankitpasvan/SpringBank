@@ -26,15 +26,26 @@ export default function BalanceChart({ transactions, title = 'Money in vs money 
         }
     }
 
+    const moneyIn = totals.DEPOSIT + totals.TRANSFER_IN
+    const moneyOut = totals.WITHDRAWAL + totals.TRANSFER_OUT
     const data = [
-        { name: 'Deposits', value: totals.DEPOSIT + totals.TRANSFER_IN, kind: 'in' },
-        { name: 'Withdrawals', value: totals.WITHDRAWAL + totals.TRANSFER_OUT, kind: 'out' },
+        { name: 'Money in', value: moneyIn, kind: 'in' },
+        { name: 'Money out', value: moneyOut, kind: 'out' },
     ]
 
     return (
-        <Card className="p-5 sm:p-6">
-            <h3 className="text-base font-bold">{title}</h3>
-            <p className="mt-0.5 text-sm text-slate-500">Based on your actual transaction history.</p>
+        <Card hover className="animate-fade-up-delayed p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <h3 className="text-base font-bold">{title}</h3>
+                    <p className="mt-0.5 text-sm text-slate-500">Based on your actual transaction history.</p>
+                </div>
+                {hasData && (
+                    <span className={`rounded-full px-3 py-1 text-xs font-bold ${moneyIn - moneyOut >= 0 ? 'bg-brand-50 text-brand-700' : 'bg-red-50 text-red-600'}`}>
+                        Net {moneyIn - moneyOut >= 0 ? '+' : '−'} {formatAmount(Math.abs(moneyIn - moneyOut))}
+                    </span>
+                )}
+            </div>
             {!hasData ? (
                 <EmptyState
                     icon={BarChart3}
@@ -69,13 +80,13 @@ export default function BalanceChart({ transactions, title = 'Money in vs money 
             )}
             {hasData && (
                 <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                    <div className="rounded-xl bg-brand-50 px-4 py-3">
+                    <div className="rounded-xl bg-brand-50 px-4 py-3 transition hover:bg-brand-100">
                         <p className="text-xs font-semibold text-slate-500">Money in</p>
-                        <p className="mt-0.5 font-bold text-brand-700">{formatAmount(data[0].value)}</p>
+                        <p className="mt-0.5 font-bold text-brand-700">{formatAmount(moneyIn)}</p>
                     </div>
-                    <div className="rounded-xl bg-slate-100 px-4 py-3">
+                    <div className="rounded-xl bg-slate-100 px-4 py-3 transition hover:bg-slate-200/70">
                         <p className="text-xs font-semibold text-slate-500">Money out</p>
-                        <p className="mt-0.5 font-bold text-ink">{formatAmount(data[1].value)}</p>
+                        <p className="mt-0.5 font-bold text-ink">{formatAmount(moneyOut)}</p>
                     </div>
                 </div>
             )}

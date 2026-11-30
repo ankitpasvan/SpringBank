@@ -1,11 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ChevronLeft, ChevronRight, ReceiptText } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, ReceiptText } from 'lucide-react'
 import { listAccounts } from '@/services/accountService.js'
 import { listTransactions } from '@/services/transactionService.js'
 import { getErrorMessage } from '@/lib/api'
+import { formatAmount, formatDateTime } from '@/utils/format'
 import Card from '@/components/common/Card.jsx'
 import Button from '@/components/common/Button.jsx'
 import Spinner from '@/components/common/Spinner.jsx'
@@ -25,6 +26,24 @@ const TYPES = [
 
 const PAGE_SIZE = 20
 
+function downloadCsv(rows, accountNumber) {
+    const header = 'Date,Type,Description,Amount,Balance after\n'
+    const lines = rows.map((tx) => [
+        formatDateTime(tx.createdAt),
+        tx.type,
+        `"${String(tx.description || '').replace(/"/g, '""')}"`,
+        tx.amount,
+        tx.balanceAfter ?? '',
+    ].join(','))
+    const blob = new Blob([header + lines.join('\n')], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `springbank-transactions-${accountNumber || 'account'}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+}
+
 function TransactionsContent() {
     const searchParams = useSearchParams()
     const router = useRouter()
@@ -33,6 +52,7 @@ function TransactionsContent() {
     const [type, setType] = useState('')
     const [from, setFrom] = useState('')
     const [to, setTo] = useState('')
+    const [search, setSearch] = useState('')
     const [page, setPage] = useState(0)
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -76,6 +96,13 @@ function TransactionsContent() {
         loadTransactions()
     }, [loadTransactions])
 
+    const visibleRows = useMemo(() => {
+        const rows = data?.content || []
+        const q = search.trim().toLowerCase()
+        if (!q) return rows
+        return rows.filter((tx) => (tx.description || '').toLowerCase().includes(q) || String(tx.type).toLowerCase().includes(q))
+    }, [data, search])
+
     const applyFilters = (e) => {
         e.preventDefault()
         setPage(0)
@@ -90,25 +117,36 @@ function TransactionsContent() {
     }
 
     const totalPages = data?.totalPages ?? 0
+    const selectedAccount = accounts.find((a) => a.id === accountId)
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Transactions</h1>
-                <p className="mt-1 text-slate-600">Your full history, newest first. Filter by type or date range.</p>
+        <div className="animate-fade-up space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Transactions</h1>
+                    <p className="mt-1 text-slate-600">Your full history, newest first. Filter by type or date range.</p>
+                </div>
+                <Button
+                    variant="secondary"
+                    disabled={!data || (data.content || []).length === 0}
+                    onClick={() => downloadCsv(data.content || [], selectedAccount?.accountNumber)}
+                >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Export CSV
+                </Button>
             </div>
 
             {error && <Alert type="error">{error}</Alert>}
 
-            <Card className="p-5 sm:p-6">
-                <form onSubmit={applyFilters} className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+            <Card hover className="p-5 sm:p-6">
+                <form onSubmit={applyFilters} className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
                     <div>
                         <label htmlFor="tx-account" className="mb-1.5 block text-sm font-semibold text-ink">Account</label>
                         <select
                             id="tx-account"
                             value={accountId}
                             onChange={(e) => changeAccount(e.target.value)}
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                         >
                             {accounts.map((a) => (
                                 <option key={a.id} value={a.id}>
@@ -123,7 +161,7 @@ function TransactionsContent() {
                             id="tx-type"
                             value={type}
                             onChange={(e) => setType(e.target.value)}
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                         >
                             {TYPES.map((t) => (
                                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -150,13 +188,24 @@ function TransactionsContent() {
                             className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                         />
                     </div>
+                    <div>
+                        <label htmlFor="tx-search" className="mb-1.5 block text-sm font-semibold text-ink">Search description</label>
+                        <input
+                            id="tx-search"
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="e.g. Rent"
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                        />
+                    </div>
                     <div className="flex items-end">
                         <Button type="submit" className="w-full">Apply filters</Button>
                     </div>
                 </form>
             </Card>
 
-            <Card className="p-5 sm:p-6">
+            <Card hover className="p-5 sm:p-6">
                 {loading ? (
                     <Spinner label="Loading transactions…" />
                 ) : accounts.length === 0 ? (
@@ -175,8 +224,17 @@ function TransactionsContent() {
                     <>
                         <p className="mb-2 text-sm text-slate-500">
                             {data.totalElements} transaction{data.totalElements === 1 ? '' : 's'} · page {page + 1} of {totalPages}
+                            {search.trim() && ` · ${visibleRows.length} matching “${search.trim()}” on this page`}
                         </p>
-                        <TransactionTable transactions={data.content} />
+                        {visibleRows.length === 0 ? (
+                            <EmptyState
+                                icon={ReceiptText}
+                                title="No transactions match your search"
+                                description="Try a different word — search only looks at the transactions on this page."
+                            />
+                        ) : (
+                            <TransactionTable transactions={visibleRows} />
+                        )}
                         {totalPages > 1 && (
                             <div className="mt-5 flex items-center justify-between">
                                 <Button variant="secondary" size="sm" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>

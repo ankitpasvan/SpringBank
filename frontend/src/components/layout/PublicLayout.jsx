@@ -7,8 +7,8 @@ import Toast from '../common/Toast.jsx'
 
 export function Logo({ dark = false }) {
     return (
-        <Link href="/" className="flex items-center gap-2" aria-label="SpringBank home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
+        <Link href="/" className="group flex items-center gap-2" aria-label="SpringBank home">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white transition group-hover:scale-105 group-hover:bg-brand-700">
                 <Landmark className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className={`text-xl font-extrabold tracking-tight ${dark ? 'text-white' : 'text-ink'}`}>
@@ -19,10 +19,10 @@ export function Logo({ dark = false }) {
 }
 
 const NAV_LINKS = [
-    { href: '/converter', label: 'Converter' },
-    { href: '/pricing', label: 'Pricing' },
-    { href: '/business', label: 'Business' },
-    { href: '/help', label: 'Help' },
+    { href: '/#features', label: 'Features' },
+    { href: '/#how-it-works', label: 'How it works' },
+    { href: '/#security', label: 'Security' },
+    { href: '/#faq', label: 'FAQ' },
 ]
 
 export default function PublicLayout({ children }) {
@@ -36,15 +36,15 @@ export default function PublicLayout({ children }) {
                         {NAV_LINKS.map((l) => (
                             <Link key={l.href} href={l.href} className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-ink">{l.label}</Link>
                         ))}
-                        <Link href="/login" className="ml-2 rounded-full px-4 py-2 text-sm font-semibold text-ink transition hover:bg-slate-100">Log in</Link>
-                        <Link href="/register" className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 sm:px-5">Open an account</Link>
+                        <Link href="/login" className="btn-press ml-2 rounded-full px-4 py-2 text-sm font-semibold text-ink transition hover:bg-slate-100">Log in</Link>
+                        <Link href="/register" className="btn-press rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 hover:shadow-lift sm:px-5">Open an account</Link>
                     </nav>
                     <button type="button" onClick={() => setOpen(!open)} className="rounded-full p-2 text-slate-600 hover:bg-slate-100 md:hidden" aria-label="Toggle menu" aria-expanded={open}>
                         {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
                     </button>
                 </div>
                 {open && (
-                    <nav className="border-t border-slate-100 px-4 py-3 md:hidden" aria-label="Mobile">
+                    <nav className="animate-fade-up border-t border-slate-100 px-4 py-3 md:hidden" aria-label="Mobile">
                         <div className="flex flex-col gap-1">
                             {NAV_LINKS.map((l) => (
                                 <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-slate-100">{l.label}</Link>
@@ -65,18 +65,17 @@ export default function PublicLayout({ children }) {
                     <div>
                         <h3 className="text-sm font-bold">Product</h3>
                         <ul className="mt-3 space-y-2 text-sm text-slate-500">
-                            <li><Link href="/converter" className="hover:text-brand-700">Currency converter</Link></li>
-                            <li><Link href="/pricing" className="hover:text-brand-700">Pricing</Link></li>
-                            <li><Link href="/business" className="hover:text-brand-700">Business</Link></li>
-                            <li><Link href="/register" className="hover:text-brand-700">Open an account</Link></li>
+                            <li><Link href="/#features" className="transition hover:text-brand-700">Features</Link></li>
+                            <li><Link href="/#how-it-works" className="transition hover:text-brand-700">How it works</Link></li>
+                            <li><Link href="/register" className="transition hover:text-brand-700">Open an account</Link></li>
                         </ul>
                     </div>
                     <div>
                         <h3 className="text-sm font-bold">Account</h3>
                         <ul className="mt-3 space-y-2 text-sm text-slate-500">
-                            <li><Link href="/login" className="hover:text-brand-700">Log in</Link></li>
-                            <li><Link href="/dashboard" className="hover:text-brand-700">Dashboard</Link></li>
-                            <li><Link href="/help" className="hover:text-brand-700">Help</Link></li>
+                            <li><Link href="/login" className="transition hover:text-brand-700">Log in</Link></li>
+                            <li><Link href="/dashboard" className="transition hover:text-brand-700">Dashboard</Link></li>
+                            <li><Link href="/#faq" className="transition hover:text-brand-700">FAQ</Link></li>
                         </ul>
                     </div>
                     <div>

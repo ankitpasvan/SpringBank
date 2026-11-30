@@ -10,7 +10,7 @@ export default function StatCard({ icon: Icon, label, value, sub, tone = 'green'
         red: 'bg-red-50 text-red-500',
     }
     return (
-        <Card className="p-5">
+        <Card hover className="animate-fade-up p-5">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="text-sm font-medium text-slate-500">{label}</p>
@@ -18,7 +18,7 @@ export default function StatCard({ icon: Icon, label, value, sub, tone = 'green'
                     {sub && <p className="mt-1 text-xs leading-relaxed text-slate-500">{sub}</p>}
                 </div>
                 {Icon && (
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tones[tone] || tones.green}`}>
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition hover:scale-105 ${tones[tone] || tones.green}`}>
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
                 )}

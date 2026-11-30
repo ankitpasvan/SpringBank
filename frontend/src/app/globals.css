@@ -19,6 +19,11 @@ h1, h2, h3, h4, h5, h6 {
     @apply text-ink;
 }
 
+::selection {
+    background: #9fe870;
+    color: #163300;
+}
+
 /* Accessible focus ring */
 :focus-visible {
     outline: 2px solid #16a34a;
@@ -33,4 +38,73 @@ h1, h2, h3, h4, h5, h6 {
 .scrollbar-thin::-webkit-scrollbar-thumb {
     background: #d1d5db;
     border-radius: 9999px;
+}
+
+/* Wise-like motion: soft entrance, hover lift, press feedback */
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+.animate-fade-up {
+    animation: fade-up 0.45s ease both;
+}
+
+.animate-fade-up-delayed {
+    animation: fade-up 0.45s ease 0.12s both;
+}
+
+.card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 51, 0, 0.08), 0 12px 32px rgba(22, 51, 0, 0.10);
+    border-color: #bbf7d0;
+}
+
+.btn-press {
+    transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-press:active {
+    transform: scale(0.98);
+}
+
+.link-underline {
+    background-image: linear-gradient(#16a34a, #16a34a);
+    background-size: 0% 2px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    transition: background-size 0.25s ease;
+}
+
+.link-underline:hover {
+    background-size: 100% 2px;
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #eef2ee 25%, #f7f8f7 50%, #eef2ee 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+    border-radius: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-up,
+    .animate-fade-up-delayed,
+    .skeleton {
+        animation: none;
+    }
+    .card-hover,
+    .btn-press,
+    .link-underline {
+        transition: none;
+    }
 }

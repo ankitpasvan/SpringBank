@@ -11,12 +11,13 @@ export default function TransactionTable({ transactions }) {
         <div>
             {/* Desktop table */}
             <div className="scrollbar-thin hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[560px] text-left text-sm">
+                <table className="w-full min-w-[640px] text-left text-sm">
                     <thead>
                     <tr className="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
                         <th className="py-3 pr-4 font-semibold">Transaction</th>
                         <th className="py-3 pr-4 font-semibold">Date</th>
                         <th className="py-3 pr-4 font-semibold">Description</th>
+                        <th className="py-3 pr-4 text-right font-semibold">Balance after</th>
                         <th className="py-3 text-right font-semibold">Amount</th>
                     </tr>
                     </thead>
@@ -24,11 +25,11 @@ export default function TransactionTable({ transactions }) {
                     {transactions.map((tx) => {
                         const outgoing = isOutgoing(tx.type)
                         return (
-                            <tr key={tx.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
+                            <tr key={tx.id} className="group border-b border-slate-50 transition last:border-0 hover:bg-brand-50/40">
                                 <td className="py-3.5 pr-4">
                     <span className="flex items-center gap-2.5 font-medium text-slate-800">
                       <span
-                          className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                          className={`flex h-9 w-9 items-center justify-center rounded-full transition group-hover:scale-105 ${
                               outgoing ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-600'
                           }`}
                       >
@@ -42,8 +43,11 @@ export default function TransactionTable({ transactions }) {
                     </span>
                                 </td>
                                 <td className="whitespace-nowrap py-3.5 pr-4 text-slate-500">{formatDateTime(tx.createdAt)}</td>
-                                <td className="max-w-[220px] truncate py-3.5 pr-4 text-slate-500">{tx.description || '—'}</td>
-                                <td className={`whitespace-nowrap py-3.5 text-right font-semibold ${outgoing ? 'text-slate-800' : 'text-green-700'}`}>
+                                <td className="max-w-[200px] truncate py-3.5 pr-4 text-slate-500">{tx.description || '—'}</td>
+                                <td className="whitespace-nowrap py-3.5 pr-4 text-right text-slate-500">
+                                    {tx.balanceAfter == null ? '—' : formatAmount(tx.balanceAfter)}
+                                </td>
+                                <td className={`whitespace-nowrap py-3.5 text-right font-bold ${outgoing ? 'text-slate-800' : 'text-green-700'}`}>
                                     {outgoing ? '−' : '+'} {formatAmount(tx.amount)}
                                 </td>
                             </tr>
@@ -58,7 +62,7 @@ export default function TransactionTable({ transactions }) {
                 {transactions.map((tx) => {
                     const outgoing = isOutgoing(tx.type)
                     return (
-                        <li key={tx.id} className="flex items-center gap-3 py-3.5">
+                        <li key={tx.id} className="flex items-center gap-3 py-3.5 transition active:bg-brand-50/40">
               <span
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                       outgoing ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-600'
@@ -75,6 +79,9 @@ export default function TransactionTable({ transactions }) {
                                 <p className="truncate text-xs text-slate-500">
                                     {formatDateTime(tx.createdAt)}{tx.description ? ` · ${tx.description}` : ''}
                                 </p>
+                                {tx.balanceAfter != null && (
+                                    <p className="text-xs text-slate-400">Balance: {formatAmount(tx.balanceAfter)}</p>
+                                )}
                             </div>
                             <span className={`shrink-0 text-sm font-bold ${outgoing ? 'text-slate-800' : 'text-green-700'}`}>
                 {outgoing ? '−' : '+'} {formatAmount(tx.amount)}

@@ -6,6 +6,19 @@ export function formatAmount(value) {
     return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
+// INR display helper (display only — the backend still stores plain amounts).
+export function formatINR(value) {
+    const n = Number(value)
+    if (Number.isNaN(n)) return '₹0.00'
+    return n.toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+export function formatCompact(value) {
+    const n = Number(value)
+    if (Number.isNaN(n)) return '0'
+    return new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+}
+
 export function formatDate(iso) {
     if (!iso) return '—'
     const d = new Date(iso)

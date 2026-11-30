@@ -8,7 +8,7 @@ import { useToast } from '@/context/ToastContext.jsx'
 import { getAccount } from '@/services/accountService.js'
 import { deposit, listTransactions, withdraw } from '@/services/transactionService.js'
 import { getErrorMessage, getErrorStatus } from '@/lib/api'
-import { formatAmount, formatDateTime } from '@/utils/format'
+import { formatAmount, formatDateTime, formatINR } from '@/utils/format'
 import { validateAmount, validateDescription } from '@/utils/validation'
 import Card from '@/components/common/Card.jsx'
 import Button from '@/components/common/Button.jsx'
@@ -26,7 +26,7 @@ export default function AccountDetailPage() {
     const [transactions, setTransactions] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-    const [modal, setModal] = useState(null) // 'deposit' | 'withdraw' | null
+    const [modal, setModal] = useState(null)
     const [form, setForm] = useState({ amount: '', description: '' })
     const [formErrors, setFormErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
@@ -118,8 +118,8 @@ export default function AccountDetailPage() {
     }
 
     return (
-        <div className="space-y-6">
-            <Link href="/accounts" className="text-sm font-semibold text-brand-700 hover:underline">
+        <div className="animate-fade-up space-y-6">
+            <Link href="/accounts" className="link-underline text-sm font-semibold text-brand-700">
                 ← Back to My Accounts
             </Link>
 
@@ -143,12 +143,17 @@ export default function AccountDetailPage() {
             </div>
 
             <div className="grid gap-4 lg:grid-cols-3">
-                <Card className="bg-ink p-6 text-white lg:col-span-2">
+                <Card className="overflow-hidden bg-ink p-6 text-white lg:col-span-2">
                     <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Current balance</p>
-                    <p className="mt-2 text-4xl font-extrabold tracking-tight">{formatAmount(account.balance)}</p>
-                    <p className="mt-2 text-sm text-white/60">Updated {formatDateTime(account.updatedAt)}</p>
+                    <p className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{formatINR(account.balance)}</p>
+                    <p className="mt-2 text-sm text-white/60">{formatAmount(account.balance)} · Updated {formatDateTime(account.updatedAt)}</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => openModal('deposit')} className="btn-press rounded-full bg-white px-4 py-2 text-sm font-bold text-ink transition hover:bg-slate-100">Deposit</button>
+                        <button type="button" onClick={() => openModal('withdraw')} className="btn-press rounded-full bg-lime-accent px-4 py-2 text-sm font-bold text-ink transition hover:bg-[#8bd95e]">Withdraw</button>
+                        <Link href="/transfer" className="btn-press rounded-full border border-white/30 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10">Send money</Link>
+                    </div>
                 </Card>
-                <Card className="p-6">
+                <Card hover className="p-6">
                     <h2 className="flex items-center gap-2 text-base font-bold">
                         <CreditCard className="h-5 w-5 text-brand-600" aria-hidden="true" />
                         Account details
@@ -176,7 +181,7 @@ export default function AccountDetailPage() {
                                     type="button"
                                     onClick={copyId}
                                     aria-label="Copy account ID"
-                                    className="shrink-0 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-ink"
+                                    className="shrink-0 rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-ink"
                                 >
                                     <Copy className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -191,10 +196,10 @@ export default function AccountDetailPage() {
                 </Card>
             </div>
 
-            <Card className="p-5 sm:p-6">
+            <Card hover className="p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-bold">Recent transactions</h2>
-                    <Link href={`/transactions?accountId=${account.id}`} className="text-sm font-semibold text-brand-700 hover:underline">
+                    <Link href={`/transactions?accountId=${account.id}`} className="link-underline text-sm font-semibold text-brand-700">
                         View all
                     </Link>
                 </div>
