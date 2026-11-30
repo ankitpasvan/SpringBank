@@ -62,7 +62,7 @@ const SERVICES = [
     },
     {
         Icon: User,
-        title: 'User profile management',
+        title: 'Profile management',
         text: 'View your profile and update your name. Your email and user ID stay fixed — the backend is the authority on who you are, and you can only ever access your own data.',
         href: '/profile',
         cta: 'View profile',
@@ -76,7 +76,7 @@ export default function ServicesPage() {
         <PublicLayout>
             <section className="bg-ink text-white">
                 <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-                    <h1 className="display-headline max-w-4xl">Services that actually work</h1>
+                    <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Services that actually work</h1>
                     <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
                         Every service below is backed by a real Spring Boot API. Nothing here is a mock-up —
                         sign in and use it.
@@ -89,14 +89,14 @@ export default function ServicesPage() {
                     <article key={title} className="grid items-center gap-10 lg:grid-cols-2">
                         <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
                             <div className="overflow-hidden rounded-3xl shadow-lift">
-                                <img src={image} alt={alt} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-105" />
+                                <img src={image} alt={alt} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                             </div>
                         </div>
                         <div className={i % 2 === 1 ? 'lg:order-1' : ''}>
                             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><Icon className="h-6 w-6" aria-hidden="true" /></span>
-                            <h2 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{title}</h2>
+                            <h2 className="mt-5 text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{title}</h2>
                             <p className="mt-4 max-w-lg text-lg leading-relaxed text-slate-600">{text}</p>
-                            <Link href={href} className="btn-press mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-white transition hover:bg-slate-800">
+                            <Link href={href} className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-white transition hover:bg-slate-800">
                                 {cta} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                             </Link>
                         </div>
@@ -111,7 +111,7 @@ export default function ServicesPage() {
                         Loans, debit cards, international payments and currency conversion are not part of
                         SpringBank — the backend does not support them, so this site does not pretend otherwise.
                     </p>
-                    <Link href="/register" className="btn-press mt-7 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 font-bold text-ink transition hover:bg-accentDark hover:text-white hover:shadow-lift">
+                    <Link href="/register" className="mt-7 inline-flex items-center gap-2 rounded-full bg-lime-accent px-7 py-3.5 font-bold text-ink transition hover:shadow-lift">
                         Start with what works <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                 </div>
