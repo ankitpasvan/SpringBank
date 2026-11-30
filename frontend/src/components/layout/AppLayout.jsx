@@ -71,9 +71,9 @@ function SidebarContent({ onNavigate }) {
                                                 : 'text-slate-600 hover:bg-slate-100 hover:text-ink'
                                         }`}
                                     >
-                                        <Icon className={`h-5 w-5 transition group-hover:scale-110 ${isActive ? 'text-lime-accent' : ''}`} aria-hidden="true" />
+                                        <Icon className={`h-5 w-5 transition group-hover:scale-110 ${isActive ? 'text-accent' : ''}`} aria-hidden="true" />
                                         {label}
-                                        {isActive && <span className="ml-auto h-2 w-2 rounded-full bg-lime-accent" aria-hidden="true" />}
+                                        {isActive && <span className="ml-auto h-2 w-2 rounded-full bg-accent" aria-hidden="true" />}
                                     </Link>
                                 )
                             })}

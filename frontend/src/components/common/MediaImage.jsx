@@ -11,7 +11,7 @@ export default function MediaImage({ src, alt, className = '', imgClassName = 'h
     if (!src || failed) {
         return (
             <div className={`flex flex-col items-center justify-center gap-3 bg-ink p-8 text-center text-white ${className}`} role="img" aria-label={alt}>
-                <ImageOff className="h-8 w-8 text-lime-accent" aria-hidden="true" />
+                <ImageOff className="h-8 w-8 text-accent" aria-hidden="true" />
                 <p className="max-w-xs text-sm font-semibold leading-relaxed">{alt}</p>
                 <p className="text-xs text-white/60">Replace this image in src/lib/site.js</p>
             </div>

@@ -14,10 +14,10 @@ const SERVICES = [
 export default function ServicesPage() {
     return (
         <PublicLayout>
-            <section className="bg-lime-accent">
+            <section className="bg-ink text-white">
                 <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-                    <h1 className="display-headline max-w-4xl text-ink">Services that actually work</h1>
-                    <p className="mt-6 max-w-2xl text-lg font-medium leading-relaxed text-ink/80">
+                    <h1 className="display-headline max-w-4xl">Services that actually work</h1>
+                    <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
                         Every service below is backed by a real Spring Boot API. Nothing here is a mock-up —
                         sign in and use it.
                     </p>
@@ -28,7 +28,7 @@ export default function ServicesPage() {
                 {SERVICES.map(({ Icon, title, text, href, cta, image, alt }, i) => (
                     <article key={title} className="grid items-center gap-10 lg:grid-cols-2">
                         <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
-                            <MediaImage src={image} alt={alt} className="aspect-[4/3] rounded-[2rem] shadow-lift" />
+                            <MediaImage src={image} alt={alt} className="aspect-[4/3] rounded-3xl shadow-lift" />
                         </div>
                         <div className={i % 2 === 1 ? 'lg:order-1' : ''}>
                             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><Icon className="h-6 w-6" aria-hidden="true" /></span>

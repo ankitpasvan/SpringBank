@@ -46,7 +46,7 @@ export default function PublicLayout({ children }) {
                             )
                         })}
                         <Link href="/login" className="btn-press ml-2 rounded-full px-4 py-2 text-sm font-semibold text-ink transition hover:bg-slate-100">Log in</Link>
-                        <Link href="/register" className="btn-press rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 hover:shadow-lift sm:px-5">Sign up</Link>
+                        <Link href="/register" className="btn-press rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink transition hover:bg-accentDark hover:text-white hover:shadow-lift sm:px-5">Create account</Link>
                     </nav>
                     <button type="button" onClick={() => setOpen(!open)} className="rounded-full p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Toggle menu" aria-expanded={open}>
                         {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
@@ -59,7 +59,7 @@ export default function PublicLayout({ children }) {
                                 <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={pathname === l.href ? 'page' : undefined} className={`rounded-xl px-3 py-2.5 text-sm font-semibold transition ${pathname === l.href ? 'bg-ink text-white' : 'text-ink hover:bg-slate-100'}`}>{l.label}</Link>
                             ))}
                             <Link href="/login" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-slate-100">Log in</Link>
-                            <Link href="/register" onClick={() => setOpen(false)} className="mt-1 rounded-full bg-ink px-4 py-2.5 text-center text-sm font-semibold text-white">Sign up</Link>
+                            <Link href="/register" onClick={() => setOpen(false)} className="mt-1 rounded-full bg-accent px-4 py-2.5 text-center text-sm font-bold text-ink">Create account</Link>
                         </div>
                     </nav>
                 )}
@@ -72,7 +72,7 @@ export default function PublicLayout({ children }) {
                         <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">A modern, simple way to manage your money — accounts, deposits, withdrawals and transfers, all in one place.</p>
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold uppercase tracking-wide text-lime-accent">Pages</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-wide text-accent">Pages</h3>
                         <ul className="mt-4 space-y-2.5 text-sm text-white/70">
                             {NAV_LINKS.map((l) => (
                                 <li key={l.href}><Link href={l.href} className="transition hover:text-white">{l.label}</Link></li>
@@ -80,16 +80,16 @@ export default function PublicLayout({ children }) {
                         </ul>
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold uppercase tracking-wide text-lime-accent">Account</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-wide text-accent">Account</h3>
                         <ul className="mt-4 space-y-2.5 text-sm text-white/70">
                             <li><Link href="/login" className="transition hover:text-white">Log in</Link></li>
-                            <li><Link href="/register" className="transition hover:text-white">Sign up</Link></li>
+                            <li><Link href="/register" className="transition hover:text-white">Create account</Link></li>
                             <li><Link href="/dashboard" className="transition hover:text-white">Dashboard</Link></li>
                             <li><Link href="/transfer" className="transition hover:text-white">Send money</Link></li>
                         </ul>
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold uppercase tracking-wide text-lime-accent">Security</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-wide text-accent">Security</h3>
                         <p className="mt-4 text-sm leading-relaxed text-white/60">Sign-in is protected by JWT authentication with a 1-hour session. Never share your password or token. SpringBank will never ask for them.</p>
                     </div>
                 </div>

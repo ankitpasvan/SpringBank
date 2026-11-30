@@ -111,7 +111,7 @@ export default function AccountsPage() {
                             <Card className="card-hover h-full overflow-hidden p-0">
                                 <div className="bg-ink px-5 py-4 text-white transition group-hover:bg-slate-800">
                                     <div className="flex items-start justify-between gap-3">
-                                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-lime-accent">
+                                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-accent">
                                             <CreditCard className="h-5 w-5" aria-hidden="true" />
                                         </span>
                                         <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white">{a.accountType}</span>

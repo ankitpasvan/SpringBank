@@ -20,13 +20,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 ::selection {
-    background: #9fe870;
-    color: #163300;
+    background: #f59e0b;
+    color: #0f2a43;
 }
 
 /* Accessible focus ring */
 :focus-visible {
-    outline: 2px solid #16a34a;
+    outline: 2px solid #0d9488;
     outline-offset: 2px;
 }
 
@@ -40,13 +40,13 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 9999px;
 }
 
-/* Wise Platform headline: oversized, uppercase, tight leading */
+/* SpringBank headline: large, sentence case, tight leading — not Wise's
+   oversized uppercase style. */
 .display-headline {
-    font-size: clamp(2.75rem, 8vw, 5.5rem);
-    line-height: 0.95;
-    letter-spacing: -0.02em;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
     font-weight: 800;
-    text-transform: uppercase;
 }
 
 @keyframes fade-up {
@@ -68,8 +68,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .card-hover:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(22, 51, 0, 0.08), 0 12px 32px rgba(22, 51, 0, 0.10);
-    border-color: #bbf7d0;
+    box-shadow: 0 4px 12px rgba(15, 42, 67, 0.08), 0 12px 32px rgba(15, 42, 67, 0.10);
+    border-color: #99f6e4;
 }
 
 .btn-press {
@@ -81,7 +81,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .link-underline {
-    background-image: linear-gradient(#16a34a, #16a34a);
+    background-image: linear-gradient(#0d9488, #0d9488);
     background-size: 0% 2px;
     background-repeat: no-repeat;
     background-position: left bottom;

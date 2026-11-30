@@ -1,5 +1,6 @@
 // Single place for public-site content. Change a value here and every
-// public page updates. No backend data lives here.
+// public page updates. No backend data lives here — only what the
+// 11-endpoint Spring Boot backend actually supports.
 
 // Video: leave empty until you add your own file at
 // public/videos/hero.mp4 — then set this to '/videos/hero.mp4'.
@@ -9,12 +10,13 @@ export const HERO_VIDEO_SRC = ''
 
 export const SUPPORT_EMAIL = 'ankitpasvan208@gmail.com'
 
+// Only backend-supported, meaningful public pages. No Products/Pricing
+// pages: the backend has no product catalogue and charges no fees,
+// so those pages would be invented content.
 export const NAV_LINKS = [
     { href: '/', label: 'Home' },
     { href: '/about', label: 'About' },
     { href: '/services', label: 'Services' },
-    { href: '/products', label: 'Products' },
-    { href: '/pricing', label: 'Pricing' },
     { href: '/contact', label: 'Contact' },
 ]
 
@@ -29,14 +31,15 @@ export const IMAGES = {
     phoneBanking: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=1600&auto=format&fit=crop',
 }
 
+// Real counts from the repo — not marketing claims.
 export const PUBLIC_STATS = [
     { value: '11', label: 'API endpoints', text: 'Auth, accounts, deposits, withdrawals, transfers and history — all live on the Spring Boot backend.' },
-    { value: '9', label: 'Pages', text: 'Home, About, Services, Products, Pricing and Contact — plus login, register and the app itself.' },
+    { value: '6', label: 'Controllers', text: 'Auth, Account, Transaction, Transfer, TransactionHistory and User — one job each, cleanly layered.' },
     { value: '1 hr', label: 'JWT session', text: 'Every request is authenticated. Your token expires after one hour and you sign in again.' },
 ]
 
 export const STEPS = [
-    { n: '1', title: 'Register for a free account in minutes', text: 'Name, email and a strong password. No paperwork, no waiting room.' },
+    { n: '1', title: 'Register in minutes', text: 'Name, email and a strong password. No paperwork, no waiting room.' },
     { n: '2', title: 'Open a bank account', text: 'Choose Savings or Current. Your 12-digit account number is issued instantly.' },
-    { n: '3', title: 'Add money and start using it', text: 'Deposit, withdraw, send money and track every transaction from your dashboard.' },
+    { n: '3', title: 'Deposit and start using it', text: 'Add money, withdraw, send it on, and track every transaction from your dashboard.' },
 ]

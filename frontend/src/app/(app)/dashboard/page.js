@@ -88,7 +88,7 @@ export default function DashboardPage() {
                     </p>
                     <div className="mt-5 flex flex-wrap gap-2">
                         <Link href="/accounts" className="btn-press rounded-full bg-white px-4 py-2 text-sm font-bold text-ink transition hover:bg-slate-100">Deposit</Link>
-                        <Link href="/transfer" className="btn-press rounded-full bg-lime-accent px-4 py-2 text-sm font-bold text-ink transition hover:bg-[#8bd95e]">Send money</Link>
+                        <Link href="/transfer" className="btn-press rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink transition hover:bg-accentDark hover:text-white">Send money</Link>
                         <Link href="/transactions" className="btn-press rounded-full border border-white/30 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10">View transactions</Link>
                     </div>
                 </div>
@@ -174,7 +174,7 @@ export default function DashboardPage() {
                             <span className="text-sm font-semibold text-ink">Withdraw</span>
                         </Link>
                         <Link href="/transfer" className="card-hover flex flex-col items-center gap-2 rounded-2xl border border-slate-100 bg-mist px-2 py-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-lime-accent text-ink">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-ink">
                 <ArrowLeftRight className="h-5 w-5" aria-hidden="true" />
               </span>
                             <span className="text-sm font-semibold text-ink">Transfer</span>
