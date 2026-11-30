@@ -8,7 +8,7 @@ import { useToast } from '@/context/ToastContext.jsx'
 import { getAccount } from '@/services/accountService.js'
 import { deposit, listTransactions, withdraw } from '@/services/transactionService.js'
 import { getErrorMessage, getErrorStatus } from '@/lib/api'
-import { formatAmount, formatDateTime, formatINR } from '@/utils/format'
+import { formatAmount, formatDateTime } from '@/utils/format'
 import { validateAmount, validateDescription } from '@/utils/validation'
 import Card from '@/components/common/Card.jsx'
 import Button from '@/components/common/Button.jsx'
@@ -145,11 +145,11 @@ export default function AccountDetailPage() {
             <div className="grid gap-4 lg:grid-cols-3">
                 <Card className="overflow-hidden bg-ink p-6 text-white lg:col-span-2">
                     <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Current balance</p>
-                    <p className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{formatINR(account.balance)}</p>
-                    <p className="mt-2 text-sm text-white/60">{formatAmount(account.balance)} · Updated {formatDateTime(account.updatedAt)}</p>
+                    <p className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{formatAmount(account.balance)}</p>
+                    <p className="mt-2 text-sm text-white/60">Updated {formatDateTime(account.updatedAt)}</p>
                     <div className="mt-5 flex flex-wrap gap-2">
                         <button type="button" onClick={() => openModal('deposit')} className="btn-press rounded-full bg-white px-4 py-2 text-sm font-bold text-ink transition hover:bg-slate-100">Deposit</button>
-                        <button type="button" onClick={() => openModal('withdraw')} className="btn-press rounded-full bg-lime-accent px-4 py-2 text-sm font-bold text-ink transition hover:bg-[#8bd95e]">Withdraw</button>
+                        <button type="button" onClick={() => openModal('withdraw')} className="btn-press rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink transition hover:bg-accentDark hover:text-white">Withdraw</button>
                         <Link href="/transfer" className="btn-press rounded-full border border-white/30 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10">Send money</Link>
                     </div>
                 </Card>

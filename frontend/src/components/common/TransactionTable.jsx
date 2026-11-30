@@ -30,7 +30,7 @@ export default function TransactionTable({ transactions }) {
                     <span className="flex items-center gap-2.5 font-medium text-slate-800">
                       <span
                           className={`flex h-9 w-9 items-center justify-center rounded-full transition group-hover:scale-105 ${
-                              outgoing ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-600'
+                              outgoing ? 'bg-red-50 text-red-500' : 'bg-brand-50 text-brand-600'
                           }`}
                       >
                         {outgoing ? (
@@ -47,7 +47,7 @@ export default function TransactionTable({ transactions }) {
                                 <td className="whitespace-nowrap py-3.5 pr-4 text-right text-slate-500">
                                     {tx.balanceAfter == null ? '—' : formatAmount(tx.balanceAfter)}
                                 </td>
-                                <td className={`whitespace-nowrap py-3.5 text-right font-bold ${outgoing ? 'text-slate-800' : 'text-green-700'}`}>
+                                <td className={`whitespace-nowrap py-3.5 text-right font-bold ${outgoing ? 'text-slate-800' : 'text-brand-700'}`}>
                                     {outgoing ? '−' : '+'} {formatAmount(tx.amount)}
                                 </td>
                             </tr>
@@ -65,7 +65,7 @@ export default function TransactionTable({ transactions }) {
                         <li key={tx.id} className="flex items-center gap-3 py-3.5 transition active:bg-brand-50/40">
               <span
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                      outgoing ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-600'
+                      outgoing ? 'bg-red-50 text-red-500' : 'bg-brand-50 text-brand-600'
                   }`}
               >
                 {outgoing ? (
@@ -83,7 +83,7 @@ export default function TransactionTable({ transactions }) {
                                     <p className="text-xs text-slate-400">Balance: {formatAmount(tx.balanceAfter)}</p>
                                 )}
                             </div>
-                            <span className={`shrink-0 text-sm font-bold ${outgoing ? 'text-slate-800' : 'text-green-700'}`}>
+                            <span className={`shrink-0 text-sm font-bold ${outgoing ? 'text-slate-800' : 'text-brand-700'}`}>
                 {outgoing ? '−' : '+'} {formatAmount(tx.amount)}
               </span>
                         </li>
