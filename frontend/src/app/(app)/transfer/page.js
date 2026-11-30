@@ -16,7 +16,7 @@ import Alert from '@/components/common/Alert.jsx'
 import Spinner from '@/components/common/Spinner.jsx'
 import EmptyState from '@/components/common/EmptyState.jsx'
 
-const QUICK_AMOUNTS = ['100', '500', '1000', '5000']
+const QUICK_AMOUNTS = [100, 500, 1000, 5000]
 
 export default function TransferPage() {
     const toast = useToast()
@@ -99,14 +99,14 @@ export default function TransferPage() {
             <div>
                 <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Send Money</h1>
                 <p className="mt-1 text-slate-600">Transfer money to another SpringBank account.</p>
-            </div>
-
-            <div className="flex gap-2" aria-label="Transfer steps">
-                {['Details', 'Review', 'Done'].map((step, i) => (
-                    <span key={step} className={`flex-1 rounded-full px-3 py-1.5 text-center text-xs font-bold ${result ? 'bg-ink text-white' : i === 0 ? 'bg-ink text-white' : 'bg-slate-100 text-slate-500'}`}>
-                        {i + 1}. {step}
-                    </span>
-                ))}
+                {/* Step pills — purely visual, they describe the form below */}
+                <ol className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <li className={`rounded-full px-3 py-1.5 ${result ? 'bg-brand-50 text-brand-700' : 'bg-ink text-white'}`}>1 · From account</li>
+                    <li className="text-slate-300" aria-hidden="true">→</li>
+                    <li className={`rounded-full px-3 py-1.5 ${result ? 'bg-brand-50 text-brand-700' : 'bg-mist text-ink'}`}>2 · Details</li>
+                    <li className="text-slate-300" aria-hidden="true">→</li>
+                    <li className={`rounded-full px-3 py-1.5 ${result ? 'bg-accent text-ink' : 'bg-mist text-slate-500'}`}>3 · Done</li>
+                </ol>
             </div>
 
             {accounts.length === 0 ? (
@@ -123,7 +123,7 @@ export default function TransferPage() {
             ) : result ? (
                 <Card className="p-6 sm:p-8">
                     <div className="flex flex-col items-center text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-ink">
               <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
             </span>
                         <h2 className="mt-4 text-xl font-extrabold">Transfer successful</h2>
@@ -169,7 +169,7 @@ export default function TransferPage() {
                                 id="transfer-from"
                                 value={fromAccountId}
                                 onChange={(e) => setFromAccountId(e.target.value)}
-                                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[15px] transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[15px] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                             >
                                 {accounts.map((a) => (
                                     <option key={a.id} value={a.id}>
@@ -195,31 +195,37 @@ export default function TransferPage() {
                             hint="Enter the destination account's UUID (shown on its detail page). This is NOT the 12-digit account number — transfers using the account number will fail."
                         />
 
-                        <Input
-                            label="Amount"
-                            id="transfer-amount"
-                            type="number"
-                            inputMode="decimal"
-                            step="0.01"
-                            min="0.01"
-                            max="1000000"
-                            placeholder="0.00"
-                            value={form.amount}
-                            onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-                            error={errors.amount}
-                            hint="Between 0.01 and 1,000,000.00, up to 2 decimal places."
-                        />
-                        <div className="flex flex-wrap gap-2" aria-label="Quick amounts">
-                            {QUICK_AMOUNTS.map((q) => (
-                                <button
-                                    key={q}
-                                    type="button"
-                                    onClick={() => setForm((f) => ({ ...f, amount: q }))}
-                                    className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${form.amount === q ? 'bg-ink text-white' : 'bg-slate-100 text-ink hover:bg-brand-50 hover:text-brand-700'}`}
-                                >
-                                    {formatAmount(q)}
-                                </button>
-                            ))}
+                        <div>
+                            <Input
+                                label="Amount"
+                                id="transfer-amount"
+                                type="number"
+                                inputMode="decimal"
+                                step="0.01"
+                                min="0.01"
+                                max="1000000"
+                                placeholder="0.00"
+                                value={form.amount}
+                                onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
+                                error={errors.amount}
+                                hint="Between 0.01 and 1,000,000.00, up to 2 decimal places."
+                            />
+                            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Quick amounts">
+                                {QUICK_AMOUNTS.map((amt) => (
+                                    <button
+                                        key={amt}
+                                        type="button"
+                                        onClick={() => setForm((f) => ({ ...f, amount: String(amt) }))}
+                                        className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                                            form.amount === String(amt)
+                                                ? 'bg-ink text-white'
+                                                : 'bg-mist text-ink hover:bg-brand-50 hover:text-brand-700'
+                                        }`}
+                                    >
+                                        {formatAmount(amt)}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
 
                         <Input

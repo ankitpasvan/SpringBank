@@ -53,22 +53,25 @@ export default function AccountsPage() {
 
     if (loading) return <Spinner label="Loading your accounts…" />
 
-    const total = accounts.reduce((s, a) => s + (Number(a.balance) || 0), 0)
+    const totalBalance = accounts.reduce((sum, a) => sum + (Number(a.balance) || 0), 0)
 
     return (
         <div className="animate-fade-up space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            {/* Navy summary header — computed from already-loaded accounts, no extra API call */}
+            <div className="flex flex-wrap items-end justify-between gap-5 rounded-3xl bg-ink p-6 text-white sm:p-8">
                 <div>
                     <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">My Accounts</h1>
-                    <p className="mt-1 text-slate-600">All accounts you own. Select one to see details, deposit or withdraw.</p>
+                    <p className="mt-1 text-sm text-white/60">All accounts you own. Select one to see details, deposit or withdraw.</p>
                 </div>
-                {accounts.length > 0 && (
-                    <p className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-white">Total {formatAmount(total)}</p>
-                )}
+                <div className="text-right">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-white/50">Total across {accounts.length} account{accounts.length === 1 ? '' : 's'}</p>
+                    <p className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{formatAmount(totalBalance)}</p>
+                </div>
             </div>
 
             {error && <Alert type="error">{error}</Alert>}
 
+            {/* Create account */}
             <Card className="p-5 sm:p-6">
                 <h2 className="text-lg font-bold">Open a new account</h2>
                 <p className="mt-0.5 text-sm text-slate-500">
@@ -83,7 +86,7 @@ export default function AccountsPage() {
                             id="account-type"
                             value={accountType}
                             onChange={(e) => setAccountType(e.target.value)}
-                            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[15px] transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[15px] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                         >
                             <option value="SAVINGS">Savings Account</option>
                             <option value="CURRENT">Current Account</option>
@@ -108,24 +111,23 @@ export default function AccountsPage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                     {accounts.map((a) => (
                         <Link key={a.id} href={`/accounts/${a.id}`} className="group">
-                            <Card className="card-hover h-full overflow-hidden p-0">
-                                <div className="bg-ink px-5 py-4 text-white transition group-hover:bg-slate-800">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-accent">
-                                            <CreditCard className="h-5 w-5" aria-hidden="true" />
-                                        </span>
-                                        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white">{a.accountType}</span>
-                                    </div>
-                                    <p className="mt-4 font-mono text-lg font-bold tracking-wide">{a.accountNumber}</p>
+                            <Card className="h-full p-5 transition group-hover:-translate-y-0.5 group-hover:shadow-lift sm:p-6">
+                                <div className="flex items-start justify-between gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                    <CreditCard className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                    {a.accountType}
+                  </span>
                                 </div>
-                                <div className="p-5 sm:p-6">
-                                    <p className="text-sm font-medium text-slate-500">Balance</p>
-                                    <p className="mt-0.5 text-2xl font-extrabold tracking-tight text-ink">{formatAmount(a.balance)}</p>
-                                    <p className="mt-3 text-xs text-slate-400">Opened {formatDate(a.createdAt)}</p>
-                                    <p className="mt-4 text-sm font-semibold text-brand-700 transition group-hover:translate-x-0.5 group-hover:underline">
-                                        View details →
-                                    </p>
-                                </div>
+                                <p className="mt-4 text-sm font-medium text-slate-500">Account number</p>
+                                <p className="mt-0.5 font-mono text-lg font-bold tracking-wide text-ink">{a.accountNumber}</p>
+                                <p className="mt-4 text-sm font-medium text-slate-500">Balance</p>
+                                <p className="mt-0.5 text-2xl font-extrabold tracking-tight text-ink">{formatAmount(a.balance)}</p>
+                                <p className="mt-3 text-xs text-slate-400">Opened {formatDate(a.createdAt)}</p>
+                                <p className="mt-4 text-sm font-semibold text-brand-700 group-hover:underline">
+                                    View details →
+                                </p>
                             </Card>
                         </Link>
                     ))}
