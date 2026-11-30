@@ -40,15 +40,18 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 9999px;
 }
 
-/* Wise-like motion: soft entrance, hover lift, press feedback */
+/* Wise Platform headline: oversized, uppercase, tight leading */
+.display-headline {
+    font-size: clamp(2.75rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
 @keyframes fade-up {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes shimmer {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
 }
 
 .animate-fade-up {
@@ -89,17 +92,9 @@ h1, h2, h3, h4, h5, h6 {
     background-size: 100% 2px;
 }
 
-.skeleton {
-    background: linear-gradient(90deg, #eef2ee 25%, #f7f8f7 50%, #eef2ee 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.4s infinite linear;
-    border-radius: 0.75rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .animate-fade-up,
-    .animate-fade-up-delayed,
-    .skeleton {
+    .animate-fade-up-delayed {
         animation: none;
     }
     .card-hover,

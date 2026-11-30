@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import {
     ArrowLeftRight,
     CreditCard,
+    Globe,
     LayoutDashboard,
     LogOut,
     Menu,
@@ -66,23 +67,30 @@ function SidebarContent({ onNavigate }) {
                                         aria-current={isActive ? 'page' : undefined}
                                         className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                                             isActive
-                                                ? 'bg-brand-50 text-brand-700 shadow-sm'
+                                                ? 'bg-ink text-white shadow-sm'
                                                 : 'text-slate-600 hover:bg-slate-100 hover:text-ink'
                                         }`}
                                     >
-                                        <Icon className={`h-5 w-5 transition group-hover:scale-110 ${isActive ? 'text-brand-600' : ''}`} aria-hidden="true" />
+                                        <Icon className={`h-5 w-5 transition group-hover:scale-110 ${isActive ? 'text-lime-accent' : ''}`} aria-hidden="true" />
                                         {label}
-                                        {isActive && <span className="ml-auto h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" />}
+                                        {isActive && <span className="ml-auto h-2 w-2 rounded-full bg-lime-accent" aria-hidden="true" />}
                                     </Link>
                                 )
                             })}
                         </div>
                     </div>
                 ))}
+                <div>
+                    <p className="px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Website</p>
+                    <Link href="/" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-ink">
+                        <Globe className="h-5 w-5" aria-hidden="true" />
+                        Back to website
+                    </Link>
+                </div>
             </nav>
             <div className="border-t border-slate-100 p-3">
                 <div className="mb-2 flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-slate-50">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">
             {(user?.name || 'S').charAt(0).toUpperCase()}
           </span>
                     <div className="min-w-0">

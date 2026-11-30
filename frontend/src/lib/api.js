@@ -2,8 +2,15 @@ import axios from 'axios'
 
 export const TOKEN_KEY = 'springbank_token'
 
+// NEXT_PUBLIC_API_BASE_URL is the backend origin (no trailing /api).
+// Set in production (Vercel) to the deployed backend, e.g.
+// https://springbank-api.onrender.com — then calls go to <origin>/api/...
+// Local dev: unset, so the base is /api and next.config.js proxies it.
+const apiOrigin = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/$/, '')
+export const API_BASE_URL = apiOrigin ? `${apiOrigin}/api` : '/api'
+
 const api = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || '/api',
+    baseURL: API_BASE_URL,
     headers: { 'Content-Type': 'application/json' },
     timeout: 15000,
 })
@@ -22,7 +29,8 @@ api.interceptors.response.use(
         if (error?.response?.status === 401) {
             if (typeof window !== 'undefined') {
                 localStorage.removeItem(TOKEN_KEY)
-                if (window.location.pathname !== '/login') {
+                const path = window.location.pathname
+                if (path !== '/login' && path !== '/register') {
                     window.location.href = '/login?session=expired'
                 }
             }

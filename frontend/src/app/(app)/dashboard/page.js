@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext.jsx'
 import { listAccounts } from '@/services/accountService.js'
 import { listTransactions } from '@/services/transactionService.js'
 import { getErrorMessage } from '@/lib/api'
-import { formatAmount, formatINR, maskAccountNumber } from '@/utils/format'
+import { formatAmount, maskAccountNumber } from '@/utils/format'
 import Card from '@/components/common/Card.jsx'
 import Spinner from '@/components/common/Spinner.jsx'
 import Alert from '@/components/common/Alert.jsx'
@@ -82,9 +82,9 @@ export default function DashboardPage() {
             <Card className="overflow-hidden p-0">
                 <div className="bg-ink p-6 text-white sm:p-7">
                     <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Total balance across {accounts.length} account{accounts.length === 1 ? '' : 's'}</p>
-                    <p className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{formatINR(totalBalance)}</p>
+                    <p className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{formatAmount(totalBalance)}</p>
                     <p className="mt-2 text-sm text-white/60">
-                        {formatAmount(totalBalance)} · In {formatAmount(spending.inflow)} · Out {formatAmount(spending.outflow)} (latest activity)
+                        In {formatAmount(spending.inflow)} · Out {formatAmount(spending.outflow)} (latest activity)
                     </p>
                     <div className="mt-5 flex flex-wrap gap-2">
                         <Link href="/accounts" className="btn-press rounded-full bg-white px-4 py-2 text-sm font-bold text-ink transition hover:bg-slate-100">Deposit</Link>
@@ -112,7 +112,7 @@ export default function DashboardPage() {
                 />
             </div>
 
-            <Card hover className="p-5 sm:p-6">
+            <Card className="p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-bold">Your accounts</h2>
                     <Link href="/accounts" className="link-underline text-sm font-semibold text-brand-700">View all</Link>
@@ -157,7 +157,7 @@ export default function DashboardPage() {
 
             <div className="grid gap-4 lg:grid-cols-2">
                 <BalanceChart transactions={recent} />
-                <Card hover className="p-5 sm:p-6">
+                <Card className="p-5 sm:p-6">
                     <h2 className="text-lg font-bold">Quick actions</h2>
                     <p className="mt-0.5 text-sm text-slate-500">Move money or open a new account.</p>
                     <div className="mt-5 grid grid-cols-3 gap-3">
@@ -187,7 +187,7 @@ export default function DashboardPage() {
                 </Card>
             </div>
 
-            <Card hover className="p-5 sm:p-6">
+            <Card className="p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-bold">Recent transactions</h2>
                     <Link href="/transactions" className="link-underline text-sm font-semibold text-brand-700">View all</Link>

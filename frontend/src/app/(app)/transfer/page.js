@@ -103,7 +103,7 @@ export default function TransferPage() {
 
             <div className="flex gap-2" aria-label="Transfer steps">
                 {['Details', 'Review', 'Done'].map((step, i) => (
-                    <span key={step} className={`flex-1 rounded-full px-3 py-1.5 text-center text-xs font-bold ${result ? 'bg-brand-600 text-white' : i === 0 ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                    <span key={step} className={`flex-1 rounded-full px-3 py-1.5 text-center text-xs font-bold ${result ? 'bg-ink text-white' : i === 0 ? 'bg-ink text-white' : 'bg-slate-100 text-slate-500'}`}>
                         {i + 1}. {step}
                     </span>
                 ))}
@@ -159,7 +159,7 @@ export default function TransferPage() {
                     </div>
                 </Card>
             ) : (
-                <Card hover className="p-6 sm:p-8">
+                <Card className="p-6 sm:p-8">
                     <form onSubmit={handleSubmit} noValidate className="space-y-5">
                         <div>
                             <label htmlFor="transfer-from" className="mb-1.5 block text-sm font-semibold text-ink">
@@ -215,7 +215,7 @@ export default function TransferPage() {
                                     key={q}
                                     type="button"
                                     onClick={() => setForm((f) => ({ ...f, amount: q }))}
-                                    className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${form.amount === q ? 'bg-brand-600 text-white' : 'bg-slate-100 text-ink hover:bg-brand-50 hover:text-brand-700'}`}
+                                    className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${form.amount === q ? 'bg-ink text-white' : 'bg-slate-100 text-ink hover:bg-brand-50 hover:text-brand-700'}`}
                                 >
                                     {formatAmount(q)}
                                 </button>
