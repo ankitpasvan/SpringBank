@@ -5,7 +5,6 @@ module.exports = {
         extend: {
             colors: {
                 // SpringBank's own identity: deep navy + teal + amber.
-                // Deliberately NOT Wise's lime/forest-green palette.
                 brand: {
                     50: '#f0fdfa',
                     100: '#ccfbf1',

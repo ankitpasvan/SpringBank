@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { Mail, Send } from 'lucide-react'
 import PublicLayout from '@/components/layout/PublicLayout.jsx'
-import { SUPPORT_EMAIL } from '@/lib/site.js'
+
+const SUPPORT_EMAIL = 'ankitpasvan208@gmail.com'
 
 // SpringBank has no contact backend endpoint, so this form does not
 // pretend to submit to a server: it opens the visitor's own email app

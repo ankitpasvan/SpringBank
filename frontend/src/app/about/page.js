@@ -1,8 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react'
 import PublicLayout from '@/components/layout/PublicLayout.jsx'
-import MediaImage from '@/components/common/MediaImage.jsx'
-import { IMAGES } from '@/lib/site.js'
 
 const VALUES = [
     { title: 'Clarity first', text: 'Every transaction shows the balance after it. No hidden numbers, no guessing where your money went.' },
@@ -13,10 +11,10 @@ const VALUES = [
 export default function AboutPage() {
     return (
         <PublicLayout>
-            <section className="bg-lime-accent">
+            <section className="bg-ink text-white">
                 <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-                    <h1 className="display-headline max-w-4xl text-ink">Banking, built clearly — by a developer, for real use</h1>
-                    <p className="mt-6 max-w-2xl text-lg font-medium leading-relaxed text-ink/80">
+                    <h1 className="display-headline max-w-4xl">Banking, built clearly — by a developer, for real use</h1>
+                    <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
                         SpringBank is a full-stack banking application: a Spring Boot backend with PostgreSQL,
                         and a Next.js frontend. It was built to demonstrate secure API design, transaction
                         safety and honest engineering — not to look like a bank it is not.
@@ -41,23 +39,25 @@ export default function AboutPage() {
                             ))}
                         </ul>
                     </div>
-                    <MediaImage src={IMAGES.savings} alt="Saving money, clearly organised" className="aspect-[4/3] rounded-[2rem] shadow-lift" />
+                    <div className="overflow-hidden rounded-3xl shadow-lift">
+                        <img src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?q=80&w=1600&auto=format&fit=crop" alt="Saving money, clearly organised" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    </div>
                 </div>
             </section>
 
-            <section className="bg-ink py-16 text-white sm:py-20">
+            <section className="bg-brand-700 py-16 text-white sm:py-20">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl">What we believe</h2>
                     <div className="mt-10 grid gap-5 md:grid-cols-3">
                         {VALUES.map(({ title, text }) => (
-                            <article key={title} className="rounded-[1.75rem] bg-white/5 p-7 transition hover:bg-white/10">
-                                <h3 className="text-xl font-bold text-lime-accent">{title}</h3>
-                                <p className="mt-3 text-sm leading-relaxed text-white/70">{text}</p>
+                            <article key={title} className="rounded-3xl bg-white/10 p-7 transition hover:bg-white/15">
+                                <h3 className="text-xl font-bold text-accent">{title}</h3>
+                                <p className="mt-3 text-sm leading-relaxed text-white/75">{text}</p>
                             </article>
                         ))}
                     </div>
-                    <p className="mt-10 text-sm text-white/50">Built by Ankit Pasvan — Full Stack Developer, Java & Spring Boot.</p>
-                    <Link href="/services" className="btn-press mt-7 inline-flex items-center gap-2 rounded-full bg-lime-accent px-6 py-3 font-bold text-ink transition hover:shadow-lift">
+                    <p className="mt-10 text-sm text-white/60">Built by Ankit Pasvan — Full Stack Developer, Java & Spring Boot.</p>
+                    <Link href="/services" className="btn-press mt-7 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-bold text-ink transition hover:bg-accentDark hover:text-white hover:shadow-lift">
                         See what you can do <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                 </div>

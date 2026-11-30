@@ -4,8 +4,14 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Landmark, Menu, X } from 'lucide-react'
-import { NAV_LINKS } from '@/lib/site.js'
 import Toast from '../common/Toast.jsx'
+
+const NAV_LINKS = [
+    { href: '/', label: 'Home' },
+    { href: '/about', label: 'About' },
+    { href: '/services', label: 'Services' },
+    { href: '/contact', label: 'Contact' },
+]
 
 export function Logo({ dark = false }) {
     return (

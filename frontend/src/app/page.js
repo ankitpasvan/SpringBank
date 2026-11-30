@@ -1,9 +1,6 @@
 import Link from 'next/link'
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CheckCircle2, CreditCard, ShieldCheck, Wallet } from 'lucide-react'
 import PublicLayout from '@/components/layout/PublicLayout.jsx'
-import VideoHero from '@/components/common/VideoHero.jsx'
-import MediaImage from '@/components/common/MediaImage.jsx'
-import { IMAGES, PUBLIC_STATS, STEPS } from '@/lib/site.js'
 
 const FEATURES = [
     { Icon: CreditCard, title: 'Accounts that fit you', text: 'Open a Savings or Current account in seconds. Your 12-digit account number is generated for you, and your balance starts at zero.' },
@@ -15,7 +12,6 @@ const FEATURES = [
 export default function HomePage() {
     return (
         <PublicLayout>
-            {/* Navy hero — SpringBank's own identity, not Wise's lime block */}
             <section className="bg-ink text-white">
                 <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
                     <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold text-accent">
@@ -35,18 +31,29 @@ export default function HomePage() {
                         </Link>
                         <Link href="/services" className="btn-press inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3.5 font-semibold text-white transition hover:bg-white/10">Explore services</Link>
                     </div>
-                    <div className="mt-12">
-                        <VideoHero />
+                    <div className="mt-12 overflow-hidden rounded-3xl border border-white/10 shadow-lift">
+                        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=1800&auto=format&fit=crop" alt="Paying with a card" loading="lazy" className="aspect-video w-full object-cover" />
+                        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-5 text-ink sm:p-6">
+                            <div>
+                                <p className="text-sm font-bold">Total balance</p>
+                                <p className="mt-0.5 text-2xl font-extrabold tracking-tight sm:text-3xl">Your real balance, live</p>
+                                <p className="mt-1 text-xs text-slate-500">Sign in to see your accounts and transactions.</p>
+                            </div>
+                            <Link href="/dashboard" className="btn-press rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">Open dashboard</Link>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            {/* Steps */}
             <section className="bg-mist py-16 sm:py-20">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <h2 className="max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl">Get started in three steps</h2>
                     <div className="mt-10 grid gap-5 md:grid-cols-3">
-                        {STEPS.map(({ n, title, text }) => (
+                        {[
+                            { n: '1', title: 'Register in minutes', text: 'Name, email and a strong password. No paperwork, no waiting room.' },
+                            { n: '2', title: 'Open a bank account', text: 'Choose Savings or Current. Your 12-digit account number is issued instantly.' },
+                            { n: '3', title: 'Deposit and start using it', text: 'Add money, withdraw, send it on, and track every transaction from your dashboard.' },
+                        ].map(({ n, title, text }) => (
                             <article key={n} className="card-hover rounded-3xl bg-white p-7 shadow-card sm:p-8">
                                 <p className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-lg font-extrabold text-white">{n}</p>
                                 <h3 className="mt-5 text-xl font-bold leading-snug">{title}</h3>
@@ -57,10 +64,13 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Stats — teal band, not a dark-green Wise copy */}
             <section className="bg-brand-700 py-16 text-white sm:py-20">
                 <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
-                    {PUBLIC_STATS.map(({ value, label, text }) => (
+                    {[
+                        { value: '11', label: 'API endpoints', text: 'Auth, accounts, deposits, withdrawals, transfers and history — all live on the Spring Boot backend.' },
+                        { value: '6', label: 'Controllers', text: 'Auth, Account, Transaction, Transfer, TransactionHistory and User — one job each, cleanly layered.' },
+                        { value: '1 hr', label: 'JWT session', text: 'Every request is authenticated. Your token expires after one hour and you sign in again.' },
+                    ].map(({ value, label, text }) => (
                         <div key={label}>
                             <p className="text-5xl font-extrabold tracking-tight text-accent">{value}</p>
                             <p className="mt-2 text-xl font-bold">{label}</p>
@@ -70,10 +80,11 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Alternating image-text */}
             <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
                 <div className="grid items-center gap-10 lg:grid-cols-2">
-                    <MediaImage src={IMAGES.buildings} alt="Modern financial infrastructure" className="aspect-[4/3] rounded-3xl shadow-lift" />
+                    <div className="overflow-hidden rounded-3xl shadow-lift">
+                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1600&auto=format&fit=crop" alt="Modern financial infrastructure" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    </div>
                     <div>
                         <span className="inline-flex items-center gap-2 rounded-full bg-mist px-3.5 py-1.5 text-xs font-bold text-ink">For people who want clarity</span>
                         <h2 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">Real banking logic, without the clutter</h2>
@@ -88,7 +99,6 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Features */}
             <section className="bg-mist py-16 sm:py-20">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <h2 className="max-w-xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">Everything you need to run your money</h2>
@@ -105,7 +115,6 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Security + CTA */}
             <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
                 <div className="grid items-center gap-10 rounded-3xl bg-ink p-8 text-white sm:p-12 lg:grid-cols-2">
                     <div>
