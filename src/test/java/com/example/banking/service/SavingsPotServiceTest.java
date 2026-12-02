@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -21,10 +22,15 @@ import com.example.banking.dto.PotRequest;
 import com.example.banking.dto.PotResponse;
 import com.example.banking.exception.InvalidRequestException;
 import com.example.banking.exception.ResourceNotFoundException;
+import com.example.banking.model.Account;
+import com.example.banking.model.AccountType;
 import com.example.banking.model.SavingsPot;
+import com.example.banking.model.Transaction;
+import com.example.banking.model.TransactionType;
 import com.example.banking.repository.AccountBalanceRepository;
 import com.example.banking.repository.AccountRepository;
 import com.example.banking.repository.SavingsPotRepository;
+import com.example.banking.repository.TransactionRepository;
 
 @ExtendWith(MockitoExtension.class)
 class SavingsPotServiceTest {
@@ -38,11 +44,18 @@ class SavingsPotServiceTest {
     @Mock
     private AccountRepository accountRepository;
 
+    @Mock
+    private TransactionRepository transactionRepository;
+
+    @Mock
+    private AuditLogService auditLogService;
+
     private SavingsPotService potService;
 
     @BeforeEach
     void setUp() {
-        potService = new SavingsPotService(potRepository, accountBalanceRepository, accountRepository);
+        potService = new SavingsPotService(potRepository, accountBalanceRepository, accountRepository,
+                transactionRepository, auditLogService);
     }
 
     private SavingsPot pot() {
@@ -99,6 +112,68 @@ class SavingsPotServiceTest {
         ArgumentCaptor<SavingsPot> captor = ArgumentCaptor.forClass(SavingsPot.class);
         verify(potRepository).save(captor.capture());
         assertEquals(new BigDecimal("2000.00"), captor.getValue().getAutoDepositAmount());
+    }
+
+    @Test
+    void addMoney_writesLedgerAndAuditRows() {
+        SavingsPot saved = pot();
+        Account updated = new Account("777777777777", "user-1", AccountType.SAVINGS,
+                new BigDecimal("4000.00"));
+        when(potRepository.findByIdAndUserId("p-1", "user-1")).thenReturn(Optional.of(saved));
+        when(accountBalanceRepository.withdraw("acc-1", "user-1", new BigDecimal("1000.00")))
+                .thenReturn(Optional.of(updated));
+        when(potRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        PotResponse response = potService.addMoney("user-1", "p-1", "acc-1", new BigDecimal("1000.00"));
+
+        assertEquals(new BigDecimal("1000.00"), response.balance());
+        ArgumentCaptor<Transaction> txCaptor = ArgumentCaptor.forClass(Transaction.class);
+        verify(transactionRepository).save(txCaptor.capture());
+        Transaction tx = txCaptor.getValue();
+        assertEquals(TransactionType.WITHDRAWAL, tx.getType());
+        assertEquals(new BigDecimal("1000.00"), tx.getAmount());
+        assertEquals(new BigDecimal("4000.00"), tx.getBalanceAfter());
+        assertEquals("Pot deposit: Holiday", tx.getDescription());
+        verify(auditLogService).record("user-1", "acc-1", TransactionType.WITHDRAWAL,
+                new BigDecimal("1000.00"), new BigDecimal("4000.00"), "Pot deposit: Holiday", null);
+    }
+
+    @Test
+    void withdrawMoney_writesLedgerAndAuditRows() {
+        SavingsPot saved = pot();
+        saved.setBalance(new BigDecimal("1000.00"));
+        Account updated = new Account("777777777777", "user-1", AccountType.SAVINGS,
+                new BigDecimal("6000.00"));
+        when(potRepository.findByIdAndUserId("p-1", "user-1")).thenReturn(Optional.of(saved));
+        when(accountBalanceRepository.deposit("acc-1", "user-1", new BigDecimal("400.00")))
+                .thenReturn(Optional.of(updated));
+        when(potRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        PotResponse response = potService.withdrawMoney("user-1", "p-1", "acc-1", new BigDecimal("400.00"));
+
+        assertEquals(new BigDecimal("600.00"), response.balance());
+        ArgumentCaptor<Transaction> txCaptor = ArgumentCaptor.forClass(Transaction.class);
+        verify(transactionRepository).save(txCaptor.capture());
+        Transaction tx = txCaptor.getValue();
+        assertEquals(TransactionType.DEPOSIT, tx.getType());
+        assertEquals(new BigDecimal("400.00"), tx.getAmount());
+        assertEquals(new BigDecimal("6000.00"), tx.getBalanceAfter());
+        assertEquals("Pot withdrawal: Holiday", tx.getDescription());
+        verify(auditLogService).record("user-1", "acc-1", TransactionType.DEPOSIT,
+                new BigDecimal("400.00"), new BigDecimal("6000.00"), "Pot withdrawal: Holiday", null);
+    }
+
+    @Test
+    void addMoney_insufficientFunds_writesNothing() {
+        SavingsPot saved = pot();
+        when(potRepository.findByIdAndUserId("p-1", "user-1")).thenReturn(Optional.of(saved));
+        when(accountBalanceRepository.withdraw("acc-1", "user-1", new BigDecimal("1000.00")))
+                .thenReturn(Optional.empty());
+
+        assertThrows(InvalidRequestException.class,
+                () -> potService.addMoney("user-1", "p-1", "acc-1", new BigDecimal("1000.00")));
+
+        verifyNoInteractions(transactionRepository, auditLogService);
     }
 
     @Test

@@ -107,6 +107,13 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request, Map.of());
     }
 
+    // 503 = the server has no SMTP credentials, so it cannot send statement emails
+    @ExceptionHandler(EmailNotConfiguredException.class)
+    public ResponseEntity<ErrorResponse> handleEmailNotConfigured(EmailNotConfiguredException ex,
+                                                                  HttpServletRequest request) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request, Map.of());
+    }
+
     // 401 = a refresh token that is unknown, revoked, or expired
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ErrorResponse> handleInvalidToken(InvalidTokenException ex,

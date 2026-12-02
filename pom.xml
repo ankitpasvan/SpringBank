@@ -67,6 +67,12 @@
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
+		<!-- Email statements (Phase 7): Jakarta Mail via Spring Boot's mail starter -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+
 		<!-- PDF statements (Phase 4): Apache PDFBox for the statement download -->
 		<dependency>
 			<groupId>org.apache.pdfbox</groupId>

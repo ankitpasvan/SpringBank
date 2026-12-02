@@ -17,10 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.banking.model.Account;
 import com.example.banking.model.AccountType;
 import com.example.banking.model.SavingsPot;
+import com.example.banking.model.TransactionType;
 import com.example.banking.repository.AccountBalanceRepository;
 import com.example.banking.repository.AccountRepository;
+import com.example.banking.repository.AuditLogRepository;
 import com.example.banking.repository.PotAutoDepositRunRepository;
 import com.example.banking.repository.SavingsPotRepository;
+import com.example.banking.repository.TransactionRepository;
 
 /**
  * Real scheduler test against the database: the monthly auto-deposit moves
@@ -28,7 +31,8 @@ import com.example.banking.repository.SavingsPotRepository;
  * source account is skipped (and retried when the account is topped up).
  */
 @DataJpaTest
-@Import({PotAutoDepositService.class, SavingsPotService.class, AccountBalanceRepository.class})
+@Import({PotAutoDepositService.class, SavingsPotService.class, AccountBalanceRepository.class,
+        AuditLogService.class})
 class PotAutoDepositServiceTest {
 
     private static final String USER_ID = "user-1";
@@ -41,6 +45,12 @@ class PotAutoDepositServiceTest {
 
     @Autowired
     private PotAutoDepositRunRepository runRepository;
+
+    @Autowired
+    private TransactionRepository transactionRepository;
+
+    @Autowired
+    private AuditLogRepository auditLogRepository;
 
     @Autowired
     private PotAutoDepositService autoDepositService;
@@ -60,7 +70,13 @@ class PotAutoDepositServiceTest {
         assertEquals(new BigDecimal("4000.00"),
                 accountRepository.findById(account.getId()).orElseThrow().getBalance());
         assertTrue(runRepository.existsByPotIdAndRunMonth(pot.getId(), "2026-12"));
-        // One deposit only, even though the month ran twice.
+        // One deposit only, even though the month ran twice — and the one
+        // deposit left a ledger row and an audit row behind.
+        assertEquals(1, transactionRepository.count());
+        assertEquals(TransactionType.WITHDRAWAL,
+                transactionRepository.findAll().get(0).getType());
+        assertEquals("Pot deposit: Holiday", transactionRepository.findAll().get(0).getDescription());
+        assertEquals(1, auditLogRepository.count());
 
         cleanUp();
     }
@@ -77,6 +93,9 @@ class PotAutoDepositServiceTest {
 
         assertEquals(new BigDecimal("0.00"), potRepository.findById(pot.getId()).orElseThrow().getBalance());
         assertFalse(runRepository.existsByPotIdAndRunMonth(pot.getId(), "2026-12"));
+        // A skipped month writes no ledger row and no audit row.
+        assertEquals(0, transactionRepository.count());
+        assertEquals(0, auditLogRepository.count());
 
         // Top the account up and the same month deposits on the next run.
         Account toppedUp = accountRepository.findById(account.getId()).orElseThrow();
@@ -86,6 +105,9 @@ class PotAutoDepositServiceTest {
 
         assertEquals(new BigDecimal("1000.00"), potRepository.findById(pot.getId()).orElseThrow().getBalance());
         assertTrue(runRepository.existsByPotIdAndRunMonth(pot.getId(), "2026-12"));
+        // The retried month writes exactly one ledger row and one audit row.
+        assertEquals(1, transactionRepository.count());
+        assertEquals(1, auditLogRepository.count());
 
         cleanUp();
     }
@@ -98,6 +120,8 @@ class PotAutoDepositServiceTest {
     }
 
     private void cleanUp() {
+        transactionRepository.deleteAll();
+        auditLogRepository.deleteAll();
         runRepository.deleteAll();
         potRepository.deleteAll();
         accountRepository.deleteAll();

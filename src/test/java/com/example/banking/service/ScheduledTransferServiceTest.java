@@ -49,7 +49,10 @@ class ScheduledTransferServiceTest {
 
     private static final String USER_ID = "user-1";
     private static final String OTHER_USER_ID = "user-2";
-    private static final LocalDate TODAY = LocalDate.of(2026, 12, 2);
+    // Relative to the real today: the old fixed date (2026-12-02) went stale
+    // the day after it was written and every schedule was rejected as
+    // "start date in the past". Derived dates below are relative too.
+    private static final LocalDate TODAY = LocalDate.now();
 
     @Autowired
     private AccountRepository accountRepository;
@@ -96,7 +99,7 @@ class ScheduledTransferServiceTest {
         assertEquals(1, runRepository.findByScheduleIdOrderByRunDateDesc(schedule.id()).size());
         assertEquals(ScheduledTransferRunStatus.SUCCESS,
                 runRepository.findByScheduleIdOrderByRunDateDesc(schedule.id()).get(0).getStatus());
-        assertEquals(LocalDate.of(2027, 1, 2),
+        assertEquals(TODAY.plusMonths(1),
                 scheduleRepository.findById(schedule.id()).orElseThrow().getNextRunDate());
         // One transfer only, even though the due date ran twice.
         assertEquals(2, transactionRepository.count());
@@ -121,14 +124,14 @@ class ScheduledTransferServiceTest {
                 runRepository.findByScheduleIdOrderByRunDateDesc(schedule.id()).get(0).getStatus());
         assertEquals("Insufficient funds",
                 runRepository.findByScheduleIdOrderByRunDateDesc(schedule.id()).get(0).getFailureReason());
-        assertEquals(LocalDate.of(2027, 1, 2),
+        assertEquals(TODAY.plusMonths(1),
                 scheduleRepository.findById(schedule.id()).orElseThrow().getNextRunDate());
 
         // Top the account up: the NEXT month's run succeeds.
         Account toppedUp = accountRepository.findById(sender.getId()).orElseThrow();
         toppedUp.setBalance(new BigDecimal("2000.00"));
         accountRepository.save(toppedUp);
-        scheduledTransferService.runDueSchedules(LocalDate.of(2027, 1, 2));
+        scheduledTransferService.runDueSchedules(TODAY.plusMonths(1));
 
         assertEquals(new BigDecimal("1000.00"), balanceOf(sender));
         assertEquals(new BigDecimal("1000.00"), balanceOf(receiver));
@@ -149,9 +152,9 @@ class ScheduledTransferServiceTest {
 
         scheduledTransferService.runDueSchedules(TODAY);
 
-        assertEquals(LocalDate.of(2026, 12, 9),
+        assertEquals(TODAY.plusDays(7),
                 scheduleRepository.findById(weekly.id()).orElseThrow().getNextRunDate());
-        assertEquals(LocalDate.of(2026, 12, 3),
+        assertEquals(TODAY.plusDays(1),
                 scheduleRepository.findById(daily.id()).orElseThrow().getNextRunDate());
         assertEquals(new BigDecimal("4850.00"), balanceOf(sender));
 
