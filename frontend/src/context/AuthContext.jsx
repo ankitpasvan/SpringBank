@@ -51,8 +51,10 @@ export function AuthProvider({ children }) {
         return updated
     }, [])
 
-    const logout = useCallback(() => {
-        logoutApi()
+    // The backend logout revokes the session server-side; await it so the
+    // call is not cut short by the navigation that follows.
+    const logout = useCallback(async () => {
+        await logoutApi()
         setToken(null)
         setUser(null)
         // Clear the axios default in case it was set; the interceptor reads storage.

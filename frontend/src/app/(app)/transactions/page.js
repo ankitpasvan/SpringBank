@@ -1,12 +1,12 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Download, ReceiptText } from 'lucide-react'
 import { listAccounts } from '@/services/accountService.js'
 import { listTransactions } from '@/services/transactionService.js'
 import { getErrorMessage } from '@/lib/api'
-import { formatAmount, formatDateTime } from '@/utils/format'
+import { formatAmount, formatDate, formatDateTime } from '@/utils/format'
 import Card from '@/components/common/Card.jsx'
 import Button from '@/components/common/Button.jsx'
 import Spinner from '@/components/common/Spinner.jsx'
@@ -25,6 +25,13 @@ const TYPES = [
 ]
 
 const PAGE_SIZE = 20
+
+function toISODate(d) {
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${y}-${m}-${day}`
+}
 
 function downloadCsv(rows, accountNumber) {
     const header = 'Date,Type,Description,Amount,Balance after\n'
@@ -58,6 +65,10 @@ function TransactionsContent() {
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [dateError, setDateError] = useState('')
+    const today = toISODate(new Date())
+    const filterKey = `${accountId}|${type}|${from}|${to}|${debouncedSearch}`
+    const lastFilterKeyRef = useRef(filterKey)
 
     const loadAccounts = useCallback(async () => {
         try {
@@ -83,15 +94,19 @@ function TransactionsContent() {
         return () => clearTimeout(t)
     }, [search])
 
-    useEffect(() => {
-        setPage(0)
-    }, [debouncedSearch])
-
     const loadTransactions = useCallback(async () => {
         if (!accountId) {
             setLoading(false)
             return
         }
+        // "From" after "To" is not a valid range: show the error and keep the
+        // last good results instead of fetching an empty page.
+        if (from && to && from > to) {
+            setDateError('The "To" date must be on or after the "From" date.')
+            setLoading(false)
+            return
+        }
+        setDateError('')
         setLoading(true)
         setError('')
         try {
@@ -104,15 +119,29 @@ function TransactionsContent() {
         }
     }, [accountId, type, from, to, debouncedSearch, page])
 
+    // One effect for loading: when the filters change, go back to page 0
+    // first and skip the fetch (the page change triggers the real fetch).
+    // Without this, changing a filter on page 2 fetched page 2 of a
+    // 1-page result and showed "No transactions found" for results that exist.
     useEffect(() => {
+        if (lastFilterKeyRef.current !== filterKey) {
+            lastFilterKeyRef.current = filterKey
+            if (page !== 0) {
+                setPage(0)
+                return
+            }
+        }
         loadTransactions()
-    }, [loadTransactions])
+    }, [filterKey, page, loadTransactions])
 
-    const applyFilters = (e) => {
-        e.preventDefault()
+    const hasActiveFilters = type !== '' || from !== '' || to !== '' || search !== ''
+
+    const clearFilters = () => {
+        setType('')
+        setFrom('')
+        setTo('')
+        setSearch('')
         setPage(0)
-        router.replace(accountId ? `/transactions?accountId=${accountId}` : '/transactions')
-        loadTransactions()
     }
 
     const changeAccount = (id) => {
@@ -123,6 +152,12 @@ function TransactionsContent() {
 
     const totalPages = data?.totalPages ?? 0
     const selectedAccount = accounts.find((a) => a.id === accountId)
+    const filterBits = []
+    if (type) filterBits.push(TYPES.find((t) => t.value === type)?.label)
+    if (from && to) filterBits.push(`${formatDate(from)} - ${formatDate(to)}`)
+    else if (from) filterBits.push(`from ${formatDate(from)}`)
+    else if (to) filterBits.push(`until ${formatDate(to)}`)
+    if (debouncedSearch) filterBits.push(`matching "${debouncedSearch}"`)
 
     return (
         <div className="animate-fade-up space-y-6">
@@ -144,7 +179,7 @@ function TransactionsContent() {
             {error && <Alert type="error">{error}</Alert>}
 
             <Card hover className="p-5 sm:p-6">
-                <form onSubmit={applyFilters} className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
+                <form onSubmit={(e) => e.preventDefault()} className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
                     <div>
                         <label htmlFor="tx-account" className="mb-1.5 block text-sm font-semibold text-ink">Account</label>
                         <select
@@ -179,6 +214,7 @@ function TransactionsContent() {
                             id="tx-from"
                             type="date"
                             value={from}
+                            max={today}
                             onChange={(e) => setFrom(e.target.value)}
                             className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
                         />
@@ -189,9 +225,15 @@ function TransactionsContent() {
                             id="tx-to"
                             type="date"
                             value={to}
+                            max={today}
                             onChange={(e) => setTo(e.target.value)}
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                            className={`w-full rounded-xl border bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 ${dateError ? 'border-red-400 focus:border-red-400' : 'border-slate-300 focus:border-brand-600'}`}
                         />
+                        {dateError && (
+                            <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">
+                                {dateError}
+                            </p>
+                        )}
                     </div>
                     <div>
                         <label htmlFor="tx-search" className="mb-1.5 block text-sm font-semibold text-ink">Search description</label>
@@ -205,7 +247,9 @@ function TransactionsContent() {
                         />
                     </div>
                     <div className="flex items-end">
-                        <Button type="submit" className="w-full">Apply filters</Button>
+                        <Button type="button" variant="secondary" className="w-full" disabled={!hasActiveFilters} onClick={clearFilters}>
+                            Clear filters
+                        </Button>
                     </div>
                 </form>
             </Card>
@@ -222,18 +266,18 @@ function TransactionsContent() {
                 ) : !data || (data.content || []).length === 0 ? (
                     <EmptyState
                         icon={ReceiptText}
-                        title={debouncedSearch ? 'No transactions match your search' : 'No transactions found'}
+                        title={hasActiveFilters ? 'No transactions match these filters' : 'No transactions found'}
                         description={
-                            debouncedSearch
-                                ? `Nothing with “${debouncedSearch}” in its description. Try a different word.`
-                                : 'Nothing matches these filters yet. Try a different type, a wider date range, or make your first deposit.'
+                            hasActiveFilters
+                                ? 'Try a different type, a wider date range, another word - or clear the filters.'
+                                : 'Make your first deposit and your history will appear here.'
                         }
                     />
                 ) : (
                     <>
                         <p className="mb-2 text-sm text-slate-500">
                             {data.totalElements} transaction{data.totalElements === 1 ? '' : 's'} · page {page + 1} of {totalPages}
-                            {debouncedSearch && ` · matching “${debouncedSearch}”`}
+                            {filterBits.length > 0 && ` · ${filterBits.join(' · ')}`}
                         </p>
                         <TransactionTable transactions={data.content || []} />
                         {totalPages > 1 && (

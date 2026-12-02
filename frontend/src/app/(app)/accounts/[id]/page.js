@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowDownLeft, ArrowUpRight, Copy, CreditCard, Download, ReceiptText } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Copy, CreditCard, Download, ReceiptText, ShieldCheck } from 'lucide-react'
 import { useToast } from '@/context/ToastContext.jsx'
 import { downloadStatement, getAccount, statementErrorMessage } from '@/services/accountService.js'
 import { deposit, listTransactions, withdraw } from '@/services/transactionService.js'
+import { listAuditLogs } from '@/services/auditLogService.js'
 import { getErrorMessage, getErrorStatus } from '@/lib/api'
 import { formatAmount, formatDateTime } from '@/utils/format'
 import { validateAmount, validateDescription } from '@/utils/validation'
@@ -31,6 +32,11 @@ export default function AccountDetailPage() {
     const toast = useToast()
     const [account, setAccount] = useState(null)
     const [transactions, setTransactions] = useState([])
+    const [auditLogs, setAuditLogs] = useState([])
+    const [auditPage, setAuditPage] = useState(0)
+    const [auditTotal, setAuditTotal] = useState(0)
+    const [auditError, setAuditError] = useState('')
+    const [auditLoadingMore, setAuditLoadingMore] = useState(false)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [modal, setModal] = useState(null)
@@ -52,19 +58,45 @@ export default function AccountDetailPage() {
     const load = useCallback(async () => {
         setLoading(true)
         setError('')
+        setAuditError('')
         try {
-            const [acc, page] = await Promise.all([
+            const [acc, page, audit] = await Promise.all([
                 getAccount(id),
                 listTransactions(id, { page: 0, size: 10 }),
+                // Audit logs load separately: if they fail, the account page
+                // still works - the Activity section shows the error instead.
+                listAuditLogs(id, { page: 0, size: 10 }).catch((err) => ({ error: getErrorMessage(err) })),
             ])
             setAccount(acc)
             setTransactions(page.content || [])
+            if (audit?.error) {
+                setAuditError(audit.error)
+            } else if (audit) {
+                setAuditLogs(audit.content || [])
+                setAuditPage(audit.page || 0)
+                setAuditTotal(audit.totalElements || 0)
+            }
         } catch (err) {
             setError(getErrorMessage(err))
         } finally {
             setLoading(false)
         }
     }, [id])
+
+    const loadMoreAudit = async () => {
+        const next = auditPage + 1
+        setAuditLoadingMore(true)
+        try {
+            const res = await listAuditLogs(id, { page: next, size: 10 })
+            setAuditLogs((prev) => [...prev, ...(res.content || [])])
+            setAuditPage(res.page || next)
+            setAuditTotal(res.totalElements ?? auditTotal)
+        } catch (err) {
+            setAuditError(getErrorMessage(err))
+        } finally {
+            setAuditLoadingMore(false)
+        }
+    }
 
     useEffect(() => {
         load()
@@ -292,6 +324,45 @@ export default function AccountDetailPage() {
                 ) : (
                     <div className="mt-2">
                         <TransactionTable transactions={transactions} />
+                    </div>
+                )}
+            </Card>
+
+            <Card hover className="p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                    <h2 className="flex items-center gap-2 text-lg font-bold">
+                        <ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden="true" />
+                        Account activity
+                    </h2>
+                    {auditTotal > 0 && (
+                        <span className="shrink-0 text-sm text-slate-500">
+                            {auditTotal} {auditTotal === 1 ? 'entry' : 'entries'}
+                        </span>
+                    )}
+                </div>
+                <p className="mt-0.5 text-sm text-slate-500">
+                    Every money move on this account, recorded in the same moment it happens. A replayed transfer is never recorded twice.
+                </p>
+                {auditError ? (
+                    <div className="mt-4">
+                        <Alert type="error">{auditError}</Alert>
+                    </div>
+                ) : auditLogs.length === 0 ? (
+                    <EmptyState
+                        icon={ShieldCheck}
+                        title="No activity yet"
+                        description="Deposit, withdraw or receive a transfer and every move will be recorded here with the balance after each movement."
+                    />
+                ) : (
+                    <div className="mt-2">
+                        <TransactionTable transactions={auditLogs} />
+                        {(auditPage + 1) * 10 < auditTotal && (
+                            <div className="mt-4 text-center">
+                                <Button variant="secondary" size="sm" loading={auditLoadingMore} onClick={loadMoreAudit}>
+                                    Load more
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 )}
             </Card>

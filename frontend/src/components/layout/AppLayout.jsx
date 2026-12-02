@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import {
     ArrowLeftRight,
     CalendarClock,
+    ChartPie,
     CreditCard,
     LayoutDashboard,
     LogOut,
@@ -24,6 +25,7 @@ const NAV = [
     { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
     { to: '/accounts', label: 'Accounts', Icon: CreditCard },
     { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
+    { to: '/insights', label: 'Insights', Icon: ChartPie },
     { to: '/transfer', label: 'Transfer money', Icon: ArrowLeftRight },
     { to: '/scheduled-transfers', label: 'Scheduled', Icon: CalendarClock },
     { to: '/beneficiaries', label: 'Beneficiaries', Icon: Users },
@@ -36,8 +38,8 @@ function SidebarContent({ onNavigate }) {
     const router = useRouter()
     const pathname = usePathname()
 
-    const handleLogout = () => {
-        logout()
+    const handleLogout = async () => {
+        await logout()
         onNavigate?.()
         router.push('/login')
     }

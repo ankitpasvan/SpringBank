@@ -70,7 +70,7 @@ export default function ProfilePage() {
         try {
             await changePassword({ currentPassword: pw.current, newPassword: pw.next })
             toast.success('Password changed. Please sign in again.')
-            logout()
+            await logout()
             router.replace('/login?session=password-changed')
         } catch (err) {
             if (getErrorStatus(err) === 401) {
