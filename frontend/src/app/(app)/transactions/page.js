@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Download, ReceiptText } from 'lucide-react'
 import { listAccounts } from '@/services/accountService.js'
@@ -53,6 +53,7 @@ function TransactionsContent() {
     const [from, setFrom] = useState('')
     const [to, setTo] = useState('')
     const [search, setSearch] = useState('')
+    const [debouncedSearch, setDebouncedSearch] = useState('')
     const [page, setPage] = useState(0)
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -75,6 +76,17 @@ function TransactionsContent() {
         loadAccounts()
     }, [loadAccounts])
 
+    // Debounce the search box: the backend searches descriptions across all
+    // pages, so wait until the user stops typing before re-fetching.
+    useEffect(() => {
+        const t = setTimeout(() => setDebouncedSearch(search.trim()), 400)
+        return () => clearTimeout(t)
+    }, [search])
+
+    useEffect(() => {
+        setPage(0)
+    }, [debouncedSearch])
+
     const loadTransactions = useCallback(async () => {
         if (!accountId) {
             setLoading(false)
@@ -83,25 +95,18 @@ function TransactionsContent() {
         setLoading(true)
         setError('')
         try {
-            const result = await listTransactions(accountId, { type, from, to, page, size: PAGE_SIZE })
+            const result = await listTransactions(accountId, { type, from, to, q: debouncedSearch, page, size: PAGE_SIZE })
             setData(result)
         } catch (err) {
             setError(getErrorMessage(err))
         } finally {
             setLoading(false)
         }
-    }, [accountId, type, from, to, page])
+    }, [accountId, type, from, to, debouncedSearch, page])
 
     useEffect(() => {
         loadTransactions()
     }, [loadTransactions])
-
-    const visibleRows = useMemo(() => {
-        const rows = data?.content || []
-        const q = search.trim().toLowerCase()
-        if (!q) return rows
-        return rows.filter((tx) => (tx.description || '').toLowerCase().includes(q) || String(tx.type).toLowerCase().includes(q))
-    }, [data, search])
 
     const applyFilters = (e) => {
         e.preventDefault()
@@ -124,7 +129,7 @@ function TransactionsContent() {
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Transactions</h1>
-                    <p className="mt-1 text-slate-600">Your full history, newest first. Filter by type or date range.</p>
+                    <p className="mt-1 text-slate-600">Your full history, newest first. Filter by type, date range, or search descriptions.</p>
                 </div>
                 <Button
                     variant="secondary"
@@ -217,24 +222,20 @@ function TransactionsContent() {
                 ) : !data || (data.content || []).length === 0 ? (
                     <EmptyState
                         icon={ReceiptText}
-                        title="No transactions found"
-                        description="Nothing matches these filters yet. Try a different type, a wider date range, or make your first deposit."
+                        title={debouncedSearch ? 'No transactions match your search' : 'No transactions found'}
+                        description={
+                            debouncedSearch
+                                ? `Nothing with “${debouncedSearch}” in its description. Try a different word.`
+                                : 'Nothing matches these filters yet. Try a different type, a wider date range, or make your first deposit.'
+                        }
                     />
                 ) : (
                     <>
                         <p className="mb-2 text-sm text-slate-500">
                             {data.totalElements} transaction{data.totalElements === 1 ? '' : 's'} · page {page + 1} of {totalPages}
-                            {search.trim() && ` · ${visibleRows.length} matching “${search.trim()}” on this page`}
+                            {debouncedSearch && ` · matching “${debouncedSearch}”`}
                         </p>
-                        {visibleRows.length === 0 ? (
-                            <EmptyState
-                                icon={ReceiptText}
-                                title="No transactions match your search"
-                                description="Try a different word — search only looks at the transactions on this page."
-                            />
-                        ) : (
-                            <TransactionTable transactions={visibleRows} />
-                        )}
+                        <TransactionTable transactions={data.content || []} />
                         {totalPages > 1 && (
                             <div className="mt-5 flex items-center justify-between">
                                 <Button variant="secondary" size="sm" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>

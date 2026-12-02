@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowDownLeft, ArrowUpRight, Copy, CreditCard, ReceiptText } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Copy, CreditCard, Download, ReceiptText } from 'lucide-react'
 import { useToast } from '@/context/ToastContext.jsx'
-import { getAccount } from '@/services/accountService.js'
+import { downloadStatement, getAccount, statementErrorMessage } from '@/services/accountService.js'
 import { deposit, listTransactions, withdraw } from '@/services/transactionService.js'
 import { getErrorMessage, getErrorStatus } from '@/lib/api'
 import { formatAmount, formatDateTime } from '@/utils/format'
@@ -19,6 +19,13 @@ import Alert from '@/components/common/Alert.jsx'
 import EmptyState from '@/components/common/EmptyState.jsx'
 import TransactionTable from '@/components/common/TransactionTable.jsx'
 
+function toISODate(d) {
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${y}-${m}-${day}`
+}
+
 export default function AccountDetailPage() {
     const { id } = useParams()
     const toast = useToast()
@@ -31,6 +38,16 @@ export default function AccountDetailPage() {
     const [formErrors, setFormErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
     const [copied, setCopied] = useState(false)
+    // Statement download: defaults match the backend (current month to today).
+    const [stmtFrom, setStmtFrom] = useState(() => {
+        const d = new Date()
+        d.setDate(1)
+        return toISODate(d)
+    })
+    const [stmtTo, setStmtTo] = useState(() => toISODate(new Date()))
+    const [stmtFormat, setStmtFormat] = useState('csv')
+    const [stmtBusy, setStmtBusy] = useState(false)
+    const [stmtError, setStmtError] = useState('')
 
     const load = useCallback(async () => {
         setLoading(true)
@@ -91,6 +108,39 @@ export default function AccountDetailPage() {
             }
         } finally {
             setSubmitting(false)
+        }
+    }
+
+    const handleStatement = async () => {
+        setStmtError('')
+        if (!stmtFrom || !stmtTo) {
+            setStmtError('Choose both a start and an end date.')
+            return
+        }
+        if (stmtFrom > stmtTo) {
+            setStmtError('The start date must be on or before the end date.')
+            return
+        }
+        const days = (new Date(stmtTo) - new Date(stmtFrom)) / 86400000 + 1
+        if (days > 366) {
+            setStmtError('Statements cover at most 366 days — pick a shorter range.')
+            return
+        }
+        setStmtBusy(true)
+        try {
+            const { blob, filename } = await downloadStatement(id, { from: stmtFrom, to: stmtTo, format: stmtFormat })
+            const url = URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            a.download = filename
+            a.click()
+            URL.revokeObjectURL(url)
+            toast.success(`Statement downloaded (${stmtFormat.toUpperCase()}).`)
+        } catch (err) {
+            const unwrapped = await statementErrorMessage(err)
+            setStmtError(unwrapped || getErrorMessage(err))
+        } finally {
+            setStmtBusy(false)
         }
     }
 
@@ -195,6 +245,36 @@ export default function AccountDetailPage() {
                     </dl>
                 </Card>
             </div>
+
+            <Card hover className="p-5 sm:p-6">
+                <h2 className="flex items-center gap-2 text-lg font-bold">
+                    <Download className="h-5 w-5 text-brand-600" aria-hidden="true" />
+                    Download statement
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">Your official record for a date range — every transaction with the balance after each movement. Up to 366 days.</p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <label htmlFor="stmt-from" className="mb-1.5 block text-sm font-semibold text-ink">From</label>
+                        <input id="stmt-from" type="date" value={stmtFrom} onChange={(e) => setStmtFrom(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+                    </div>
+                    <div>
+                        <label htmlFor="stmt-to" className="mb-1.5 block text-sm font-semibold text-ink">To</label>
+                        <input id="stmt-to" type="date" value={stmtTo} onChange={(e) => setStmtTo(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+                    </div>
+                    <div>
+                        <span className="mb-1.5 block text-sm font-semibold text-ink">Format</span>
+                        <div className="flex gap-2" role="group" aria-label="Statement format">
+                            {['csv', 'pdf'].map((f) => (
+                                <button key={f} type="button" onClick={() => setStmtFormat(f)} aria-pressed={stmtFormat === f} className={`rounded-full px-4 py-2.5 text-sm font-bold transition ${stmtFormat === f ? 'bg-ink text-white' : 'bg-slate-100 text-ink hover:bg-slate-200'}`}>{f.toUpperCase()}</button>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="flex items-end">
+                        <Button onClick={handleStatement} loading={stmtBusy} className="w-full">Download {stmtFormat.toUpperCase()}</Button>
+                    </div>
+                </div>
+                {stmtError && <p className="mt-3 text-sm font-medium text-red-600">{stmtError}</p>}
+            </Card>
 
             <Card hover className="p-5 sm:p-6">
                 <div className="flex items-center justify-between">

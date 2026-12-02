@@ -230,6 +230,19 @@ export default function LandingPage() {
                                     <p className="text-sm text-slate-500">No transactions yet — your first deposit will appear here.</p>
                                 </div>
                             </div>
+
+                            {/* Banking photo — real Unsplash photo from the site's image set. */}
+                            <div className="relative mt-5 overflow-hidden rounded-3xl border border-white/10 shadow-lift">
+                                <img
+                                    src="https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=1200&auto=format&fit=crop"
+                                    alt="Banking from a phone and laptop"
+                                    loading="eager"
+                                    className="aspect-[16/10] w-full object-cover"
+                                />
+                                <span className="absolute bottom-3 left-3 rounded-full bg-ink/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                                    Banking from your phone and laptop
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

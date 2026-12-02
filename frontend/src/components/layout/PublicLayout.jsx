@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Landmark, Menu, X } from 'lucide-react'
@@ -28,14 +28,29 @@ export function Logo({ dark = false }) {
 
 export default function PublicLayout({ children }) {
     const [open, setOpen] = useState(false)
+    const [navVisible, setNavVisible] = useState(true)
     const pathname = usePathname()
+
+    // Hide the header while scrolling down, show it again on scroll up.
+    // Always visible at the top of the page and while the mobile menu is open,
+    // so the menu can never be trapped off-screen.
+    useEffect(() => {
+        let lastY = window.scrollY
+        const onScroll = () => {
+            const y = window.scrollY
+            setNavVisible(y <= 80 || y < lastY)
+            lastY = y
+        }
+        window.addEventListener('scroll', onScroll, { passive: true })
+        return () => window.removeEventListener('scroll', onScroll)
+    }, [])
 
     return (
         <div className="flex min-h-screen flex-col bg-white">
-            <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur">
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <header className={`sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur transition-transform duration-300 ${navVisible || open ? 'translate-y-0' : '-translate-y-full'}`}>
+                <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <Logo />
-                    <nav className="hidden items-center gap-1 lg:flex" aria-label="Public">
+                    <nav className="hidden items-center gap-8 lg:flex" aria-label="Public">
                         {NAV_LINKS.map((l) => {
                             const active = pathname === l.href
                             return (
@@ -43,16 +58,17 @@ export default function PublicLayout({ children }) {
                                     key={l.href}
                                     href={l.href}
                                     aria-current={active ? 'page' : undefined}
-                                    className={`rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-                                        active ? 'bg-ink text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-ink'
+                                    data-active={active || undefined}
+                                    className={`nav-link px-1 py-2 text-[15px] font-medium tracking-wide transition-colors duration-300 ${
+                                        active ? 'font-semibold text-ink' : 'text-slate-600 hover:text-ink'
                                     }`}
                                 >
                                     {l.label}
                                 </Link>
                             )
                         })}
-                        <Link href="/login" className="btn-press ml-2 rounded-full px-4 py-2 text-sm font-semibold text-ink transition hover:bg-slate-100">Log in</Link>
-                        <Link href="/register" className="btn-press rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink transition hover:bg-accentDark hover:text-white hover:shadow-lift sm:px-5">Create account</Link>
+                        <Link href="/login" className="nav-link ml-2 px-1 py-2 text-[15px] font-medium tracking-wide text-slate-600 transition-colors duration-300 hover:text-ink">Log in</Link>
+                        <Link href="/register" className="btn-press ml-1 rounded-full bg-accent px-5 py-2.5 text-sm font-bold tracking-wide text-ink shadow-card transition hover:bg-accentDark hover:text-white hover:shadow-lift">Create account</Link>
                     </nav>
                     <button type="button" onClick={() => setOpen(!open)} className="rounded-full p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Toggle menu" aria-expanded={open}>
                         {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
@@ -62,10 +78,10 @@ export default function PublicLayout({ children }) {
                     <nav className="animate-fade-up border-t border-slate-100 px-4 py-3 lg:hidden" aria-label="Mobile">
                         <div className="flex flex-col gap-1">
                             {NAV_LINKS.map((l) => (
-                                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={pathname === l.href ? 'page' : undefined} className={`rounded-xl px-3 py-2.5 text-sm font-semibold transition ${pathname === l.href ? 'bg-ink text-white' : 'text-ink hover:bg-slate-100'}`}>{l.label}</Link>
+                                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={pathname === l.href ? 'page' : undefined} className={`rounded-xl px-3 py-2.5 text-[15px] font-medium transition ${pathname === l.href ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-ink'}`}>{l.label}</Link>
                             ))}
-                            <Link href="/login" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-slate-100">Log in</Link>
-                            <Link href="/register" onClick={() => setOpen(false)} className="mt-1 rounded-full bg-accent px-4 py-2.5 text-center text-sm font-bold text-ink">Create account</Link>
+                            <Link href="/login" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-[15px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-ink">Log in</Link>
+                            <Link href="/register" onClick={() => setOpen(false)} className="mt-1 rounded-full bg-accent px-4 py-2.5 text-center text-sm font-bold tracking-wide text-ink transition hover:bg-accentDark hover:text-white">Create account</Link>
                         </div>
                     </nav>
                 )}

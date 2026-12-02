@@ -47,6 +47,27 @@ body {
         background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
         background-size: 22px 22px;
     }
+    /* Elegant nav link — 7 Vachan-inspired underline: grows on hover, stays for the active page. */
+    .nav-link {
+        position: relative;
+    }
+    .nav-link::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 2px;
+        border-radius: 9999px;
+        background: #ffb020;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.3s ease;
+    }
+    .nav-link:hover::after,
+    .nav-link[data-active='true']::after {
+        transform: scaleX(1);
+    }
     /* Tabular figures keep money columns aligned. */
     .num-tabular {
         font-variant-numeric: tabular-nums;

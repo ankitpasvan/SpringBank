@@ -107,6 +107,19 @@ export default function ServicesPage() {
                                 Open dashboard
                             </Link>
                         </div>
+
+                        {/* Banking photos — real Unsplash photos from the site's image set. */}
+                        <div className="mt-12 grid gap-4 sm:grid-cols-3">
+                            {[
+                                { src: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=800&auto=format&fit=crop', alt: 'Paying with a card' },
+                                { src: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=800&auto=format&fit=crop', alt: 'Paying with a phone at a counter' },
+                                { src: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?q=80&w=800&auto=format&fit=crop', alt: 'Saving money, clearly organised' },
+                            ].map(({ src, alt }) => (
+                                <div key={src} className="overflow-hidden rounded-3xl border border-white/10 shadow-lift">
+                                    <img src={src} alt={alt} loading="eager" className="aspect-[16/10] w-full object-cover" />
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </section>

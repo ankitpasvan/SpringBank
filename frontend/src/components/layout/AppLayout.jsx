@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
@@ -85,7 +85,21 @@ function SidebarContent({ onNavigate }) {
 
 export default function AppLayout({ children }) {
     const [drawerOpen, setDrawerOpen] = useState(false)
+    const [navVisible, setNavVisible] = useState(true)
     const { user } = useAuth()
+
+    // Hide the header while scrolling down, show it again on scroll up.
+    // Always visible at the top of the page and while the mobile drawer is open.
+    useEffect(() => {
+        let lastY = window.scrollY
+        const onScroll = () => {
+            const y = window.scrollY
+            setNavVisible(y <= 80 || y < lastY)
+            lastY = y
+        }
+        window.addEventListener('scroll', onScroll, { passive: true })
+        return () => window.removeEventListener('scroll', onScroll)
+    }, [])
 
     return (
         <div className="flex min-h-screen bg-mist">
@@ -113,7 +127,7 @@ export default function AppLayout({ children }) {
             )}
 
             <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
-                <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-100 bg-white/90 px-4 backdrop-blur sm:px-6">
+                <header className={`sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-100 bg-white/90 px-4 backdrop-blur transition-transform duration-300 sm:px-6 ${navVisible || drawerOpen ? 'translate-y-0' : '-translate-y-full'}`}>
                     <button
                         type="button"
                         onClick={() => setDrawerOpen(true)}
