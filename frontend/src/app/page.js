@@ -20,7 +20,7 @@ import PublicLayout from '@/components/layout/PublicLayout.jsx'
 // Brex: dark hero + proof strip + alternating product volleys + audience segments.
 // Chime: one idea per section, plain language, FAQ that answers the hard questions.
 // Jupiter: product cards with imagery, tangible numbers, honest disclosure footer.
-// Every claim below is backed by the SpringBank backend (11 endpoints) —
+// Every claim below is backed by the SpringBank backend (39 endpoints) —
 // no cards, loans, investments, UPI or international payments are shown.
 const PRODUCTS = [
     {
@@ -75,8 +75,8 @@ const PRODUCTS = [
 ]
 
 const PROOF = [
-    { value: '11', label: 'API endpoints in the backend' },
-    { value: '6', label: 'Controllers, all secured' },
+    { value: '39', label: 'API endpoints in the backend' },
+    { value: '13', label: 'Controllers, all secured' },
     { value: '1 hour', label: 'JWT session length' },
     { value: '0', label: 'Fake features on this site' },
 ]

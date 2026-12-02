@@ -26,6 +26,13 @@ export async function updateMe({ name }) {
     return data
 }
 
+// PUT /api/users/me/password { currentPassword, newPassword } -> 204.
+// The backend revokes every refresh token and denies the current access
+// token too, so the caller must log out and send the user to /login.
+export async function changePassword({ currentPassword, newPassword }) {
+    await api.put('/users/me/password', { currentPassword, newPassword })
+}
+
 // No logout endpoint exists on the backend — logout is client-side only.
 export function logout() {
     localStorage.removeItem(TOKEN_KEY)

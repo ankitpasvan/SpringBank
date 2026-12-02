@@ -90,7 +90,7 @@ export default function DashboardPage() {
                     label="Recent transactions"
                     value={String(recent.length)}
                     sub={recent.length ? 'Showing your latest activity.' : 'No transactions yet.'}
-                    tone="lime"
+                    tone="green"
                 />
             </div>
 

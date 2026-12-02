@@ -5,12 +5,15 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
     ArrowLeftRight,
+    CalendarClock,
     CreditCard,
     LayoutDashboard,
     LogOut,
     Menu,
+    PiggyBank,
     ReceiptText,
     User,
+    Users,
     X,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext.jsx'
@@ -22,6 +25,9 @@ const NAV = [
     { to: '/accounts', label: 'Accounts', Icon: CreditCard },
     { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
     { to: '/transfer', label: 'Transfer money', Icon: ArrowLeftRight },
+    { to: '/scheduled-transfers', label: 'Scheduled', Icon: CalendarClock },
+    { to: '/beneficiaries', label: 'Beneficiaries', Icon: Users },
+    { to: '/pots', label: 'Savings Pots', Icon: PiggyBank },
     { to: '/profile', label: 'Profile', Icon: User },
 ]
 

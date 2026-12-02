@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeftRight, CheckCircle2 } from 'lucide-react'
+import { ArrowLeftRight, CalendarClock, CheckCircle2 } from 'lucide-react'
 import { useToast } from '@/context/ToastContext.jsx'
 import { listAccounts } from '@/services/accountService.js'
 import { transfer } from '@/services/transferService.js'
@@ -252,6 +253,23 @@ export default function TransferPage() {
                     </form>
                 </Card>
             )}
+
+            <Card className="p-5">
+                <div className="flex flex-wrap items-center gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+                        <CalendarClock className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-ink">Want this to repeat?</p>
+                        <p className="mt-0.5 text-sm text-slate-600">
+                            Set up a daily, weekly or monthly transfer — it runs automatically at 2:00 AM.
+                        </p>
+                    </div>
+                    <Link href="/scheduled-transfers" className="text-sm font-bold text-brand-700 transition hover:text-brand-600">
+                        Schedule transfers →
+                    </Link>
+                </div>
+            </Card>
         </div>
     )
 }

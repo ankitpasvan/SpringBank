@@ -1,24 +1,29 @@
 'use client'
 
 import { useState } from 'react'
-import { Info, User } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { User } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext.jsx'
 import { useToast } from '@/context/ToastContext.jsx'
-import { getErrorMessage } from '@/lib/api'
+import { getErrorMessage, getErrorStatus } from '@/lib/api'
+import { changePassword } from '@/services/authService.js'
 import { formatDateTime } from '@/utils/format'
-import { validateName } from '@/utils/validation'
+import { validateName, validatePassword } from '@/utils/validation'
 import Card from '@/components/common/Card.jsx'
 import Button from '@/components/common/Button.jsx'
 import Input from '@/components/common/Input.jsx'
-import Alert from '@/components/common/Alert.jsx'
 
 export default function ProfilePage() {
-    const { user, updateProfile } = useAuth()
+    const { user, updateProfile, logout } = useAuth()
+    const router = useRouter()
     const toast = useToast()
     const [name, setName] = useState(user?.name || '')
     const [editing, setEditing] = useState(false)
     const [error, setError] = useState('')
     const [saving, setSaving] = useState(false)
+    const [pw, setPw] = useState({ current: '', next: '', confirm: '' })
+    const [pwError, setPwError] = useState('')
+    const [pwSaving, setPwSaving] = useState(false)
 
     const startEdit = () => {
         setName(user?.name || '')
@@ -45,8 +50,41 @@ export default function ProfilePage() {
         }
     }
 
+    const handlePassword = async (e) => {
+        e.preventDefault()
+        if (!pw.current) {
+            setPwError('Enter your current password.')
+            return
+        }
+        const nextError = validatePassword(pw.next)
+        if (nextError) {
+            setPwError(nextError)
+            return
+        }
+        if (pw.next !== pw.confirm) {
+            setPwError('The new passwords do not match.')
+            return
+        }
+        setPwError('')
+        setPwSaving(true)
+        try {
+            await changePassword({ currentPassword: pw.current, newPassword: pw.next })
+            toast.success('Password changed. Please sign in again.')
+            logout()
+            router.replace('/login?session=password-changed')
+        } catch (err) {
+            if (getErrorStatus(err) === 401) {
+                setPwError('Your current password is incorrect.')
+            } else {
+                toast.error(getErrorMessage(err))
+            }
+        } finally {
+            setPwSaving(false)
+        }
+    }
+
     return (
-        <div className="mx-auto max-w-2xl space-y-6">
+        <div className="mx-auto max-w-2xl animate-fade-up space-y-6">
             <div>
                 <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Profile</h1>
                 <p className="mt-1 text-slate-600">Your SpringBank profile details.</p>
@@ -112,15 +150,39 @@ export default function ProfilePage() {
                 )}
             </Card>
 
-            <Alert type="info">
-        <span className="flex items-start gap-2">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            <strong>Changing your password isn&apos;t available yet.</strong> The backend doesn&apos;t
-            provide this yet, so the option will appear once it does.
-          </span>
-        </span>
-            </Alert>
+            <Card className="p-6 sm:p-8">
+                <h2 className="text-lg font-bold">Change password</h2>
+                <p className="mt-0.5 text-sm text-slate-500">Your current password is checked first. After a successful change you will be signed out and need to log in again with the new password.</p>
+                <form onSubmit={handlePassword} noValidate className="mt-5 space-y-5">
+                    <Input
+                        label="Current password"
+                        id="pw-current"
+                        type="password"
+                        autoComplete="current-password"
+                        value={pw.current}
+                        onChange={(e) => { setPw((p) => ({ ...p, current: e.target.value })); setPwError('') }}
+                    />
+                    <Input
+                        label="New password"
+                        id="pw-new"
+                        type="password"
+                        autoComplete="new-password"
+                        value={pw.next}
+                        onChange={(e) => { setPw((p) => ({ ...p, next: e.target.value })); setPwError('') }}
+                        hint="8–72 characters, at least one letter and one digit."
+                    />
+                    <Input
+                        label="Confirm new password"
+                        id="pw-confirm"
+                        type="password"
+                        autoComplete="new-password"
+                        value={pw.confirm}
+                        onChange={(e) => { setPw((p) => ({ ...p, confirm: e.target.value })); setPwError('') }}
+                    />
+                    {pwError && <p role="alert" className="text-sm font-medium text-red-600">{pwError}</p>}
+                    <Button type="submit" loading={pwSaving}>Change password</Button>
+                </form>
+            </Card>
         </div>
     )
 }

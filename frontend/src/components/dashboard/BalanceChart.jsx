@@ -71,8 +71,8 @@ export default function BalanceChart({ transactions, title = 'Money in vs money 
                                 cursor={{ fill: '#f1f5f9' }}
                             />
                             <Bar dataKey="value" radius={[10, 10, 0, 0]} maxBarSize={72}>
-                                <Cell fill="#0d9488" />
-                                <Cell fill="#0f2a43" />
+                                <Cell fill="#009E68" />
+                                <Cell fill="#0A1F33" />
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>

@@ -193,7 +193,7 @@ export default function AccountDetailPage() {
             </div>
 
             <div className="grid gap-4 lg:grid-cols-3">
-                <Card className="overflow-hidden bg-ink p-6 text-white lg:col-span-2">
+                <div className="rounded-3xl bg-ink p-6 text-white sm:p-8 lg:col-span-2">
                     <p className="text-xs font-semibold uppercase tracking-wide text-white/60">Current balance</p>
                     <p className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{formatAmount(account.balance)}</p>
                     <p className="mt-2 text-sm text-white/60">Updated {formatDateTime(account.updatedAt)}</p>
@@ -202,7 +202,7 @@ export default function AccountDetailPage() {
                         <button type="button" onClick={() => openModal('withdraw')} className="btn-press rounded-full bg-accent px-4 py-2 text-sm font-bold text-ink transition hover:bg-accentDark hover:text-white">Withdraw</button>
                         <Link href="/transfer" className="btn-press rounded-full border border-white/30 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10">Send money</Link>
                     </div>
-                </Card>
+                </div>
                 <Card hover className="p-6">
                     <h2 className="flex items-center gap-2 text-base font-bold">
                         <CreditCard className="h-5 w-5 text-brand-600" aria-hidden="true" />

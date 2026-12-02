@@ -23,6 +23,7 @@ function LoginForm() {
     const searchParams = useSearchParams()
     const registered = searchParams.get('registered') === '1'
     const sessionExpired = searchParams.get('session') === 'expired'
+    const passwordChanged = searchParams.get('session') === 'password-changed'
 
     const [form, setForm] = useState({ email: '', password: '' })
     const [errors, setErrors] = useState({})
@@ -82,6 +83,11 @@ function LoginForm() {
             {sessionExpired && (
                 <Alert type="info" className="mt-6">
                     Your session has expired. Please log in again.
+                </Alert>
+            )}
+            {passwordChanged && (
+                <Alert type="success" className="mt-6">
+                    Your password was changed. Please log in with your new password.
                 </Alert>
             )}
             {serverError && (
