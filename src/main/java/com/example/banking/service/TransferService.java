@@ -36,15 +36,17 @@ public class TransferService {
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
     private final IdempotencyService idempotencyService;
+    private final AuditLogService auditLogService;
 
     public TransferService(AccountBalanceRepository accountBalanceRepository,
                            AccountRepository accountRepository,
                            TransactionRepository transactionRepository,
-                           IdempotencyService idempotencyService) {
+                           IdempotencyService idempotencyService, AuditLogService auditLogService) {
         this.accountBalanceRepository = accountBalanceRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.idempotencyService = idempotencyService;
+        this.auditLogService = auditLogService;
     }
 
 
@@ -109,6 +111,12 @@ public class TransferService {
                 money, debitedSender.get().getBalance(), description));
         transactionRepository.save(new Transaction(toAccountId, TransactionType.TRANSFER_IN,
                 money, creditedReceiver.getBalance(), description));
+        // Same transaction as the ledger saves: two audit entries, one per
+        // account affected, each with that account's new balance.
+        auditLogService.record(userId, fromAccountId, TransactionType.TRANSFER_OUT, money,
+                debitedSender.get().getBalance(), description, toAccountId);
+        auditLogService.record(receiverAccount.getUserId(), toAccountId, TransactionType.TRANSFER_IN, money,
+                creditedReceiver.getBalance(), description, fromAccountId);
 
         log.info("Transfer {} recorded: from={}, to={}, amount={}", outgoing.getId(), fromAccountId, toAccountId,
                 money);

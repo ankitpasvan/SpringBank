@@ -54,12 +54,15 @@ class TransactionServiceTest {
     @Mock
     private IdempotencyService idempotencyService;
 
+    @Mock
+    private AuditLogService auditLogService;
+
     private TransactionService transactionService;
 
     @BeforeEach
     void setUp() {
         transactionService = new TransactionService(accountBalanceRepository, accountRepository,
-                transactionRepository, idempotencyService);
+                transactionRepository, idempotencyService, auditLogService);
     }
 
     private Account accountWithBalance(String balance) {

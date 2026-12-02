@@ -56,6 +56,17 @@ public class AccountBalanceRepository {
         if (account == null || !account.getUserId().equals(userId)) {
             return null;
         }
+        // Re-read the locked row: the caller may already have loaded this
+        // account in the same persistence context (e.g. TransferService loads
+        // the receiver before debiting the sender). A locked find() returns
+        // that cached instance WITHOUT re-reading the row, so without this
+        // refresh every concurrent writer would compute from the same stale
+        // balance and all but one credit would be lost (last writer wins).
+        // Flush first: the row may exist only in this persistence context
+        // (created and not yet flushed, as in the repository's own tests) -
+        // refresh() throws EntityNotFoundException when there is no row yet.
+        entityManager.flush();
+        entityManager.refresh(account);
         return account;
     }
 }

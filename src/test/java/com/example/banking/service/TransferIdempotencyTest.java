@@ -59,12 +59,15 @@ class TransferIdempotencyTest {
     @Mock
     private IdempotencyService idempotencyService;
 
+    @Mock
+    private AuditLogService auditLogService;
+
     private TransferService transferService;
 
     @BeforeEach
     void setUp() {
         transferService = new TransferService(accountBalanceRepository, accountRepository, transactionRepository,
-                idempotencyService);
+                idempotencyService, auditLogService);
     }
 
     private Account account(String userId, String balance) {

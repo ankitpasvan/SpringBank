@@ -59,6 +59,9 @@ class IdempotencyConcurrencyTest {
     private IdempotencyRecordRepository idempotencyRecordRepository;
 
     @Mock
+    private AuditLogService auditLogService;
+
+    @Mock
     private RedisClient redisClient;
 
     @Test
@@ -135,7 +138,7 @@ class IdempotencyConcurrencyTest {
 
         IdempotencyService idempotencyService = new IdempotencyService(idempotencyRecordRepository, redisClient);
         TransactionService transactionService = new TransactionService(accountBalanceRepository,
-                accountRepository, transactionRepository, idempotencyService);
+                accountRepository, transactionRepository, idempotencyService, auditLogService);
 
         int threads = 8;
         ExecutorService pool = Executors.newFixedThreadPool(threads);

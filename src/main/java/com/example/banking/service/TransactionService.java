@@ -34,14 +34,16 @@ public class TransactionService {
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
     private final IdempotencyService idempotencyService;
+    private final AuditLogService auditLogService;
 
     public TransactionService(AccountBalanceRepository accountBalanceRepository,
                               AccountRepository accountRepository, TransactionRepository transactionRepository,
-                              IdempotencyService idempotencyService) {
+                              IdempotencyService idempotencyService, AuditLogService auditLogService) {
         this.accountBalanceRepository = accountBalanceRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.idempotencyService = idempotencyService;
+        this.auditLogService = auditLogService;
     }
 
 
@@ -66,7 +68,7 @@ public class TransactionService {
                     .orElseThrow(() -> accountNotFound(accountId));
             balanceMutated = true;
             TransactionResponse response =
-                    recordTransaction(accountId, TransactionType.DEPOSIT, money, updated, description);
+                    recordTransaction(userId, accountId, TransactionType.DEPOSIT, money, updated, description);
             idempotencyService.markCompleted(claim.getId(), response.id(), null);
             return response;
         } catch (RuntimeException ex) {
@@ -109,7 +111,7 @@ public class TransactionService {
             }
             balanceMutated = true;
             TransactionResponse response =
-                    recordTransaction(accountId, TransactionType.WITHDRAWAL, money, updated.get(), description);
+                    recordTransaction(userId, accountId, TransactionType.WITHDRAWAL, money, updated.get(), description);
             idempotencyService.markCompleted(claim.getId(), response.id(), null);
             return response;
         } catch (RuntimeException ex) {
@@ -131,7 +133,7 @@ public class TransactionService {
         Account updated = accountBalanceRepository.deposit(accountId, userId, money)
                 .orElseThrow(() -> accountNotFound(accountId));
 
-        return recordTransaction(accountId, TransactionType.DEPOSIT, money, updated, description);
+        return recordTransaction(userId, accountId, TransactionType.DEPOSIT, money, updated, description);
     }
 
     private TransactionResponse executeWithdraw(String accountId, String userId, BigDecimal amount,
@@ -148,7 +150,7 @@ public class TransactionService {
             throw new InsufficientFundsException();
         }
 
-        return recordTransaction(accountId, TransactionType.WITHDRAWAL, money, updated.get(), description);
+        return recordTransaction(userId, accountId, TransactionType.WITHDRAWAL, money, updated.get(), description);
     }
 
 
@@ -184,11 +186,14 @@ public class TransactionService {
         return TransactionResponse.from(transaction);
     }
 
-    private TransactionResponse recordTransaction(String accountId, TransactionType type, BigDecimal amount,
-                                                  Account updatedAccount, String description) {
+    private TransactionResponse recordTransaction(String userId, String accountId, TransactionType type,
+                                                  BigDecimal amount, Account updatedAccount, String description) {
 
         Transaction saved = transactionRepository.save(
                 new Transaction(accountId, type, amount, updatedAccount.getBalance(), description));
+        // Same transaction as the ledger save, so the audit row commits or
+        // rolls back with the move itself.
+        auditLogService.record(userId, accountId, type, amount, updatedAccount.getBalance(), description, null);
         log.info("Transaction {} recorded: type={}, accountId={}, amount={}",
                 saved.getId(), type, accountId, amount);
         return TransactionResponse.from(saved);

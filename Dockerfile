@@ -5,7 +5,9 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml ./
 COPY src ./src
-RUN mvn -q clean package -DskipTests
+# Tests run in the image build (Phase 3): they are H2-based and fast, so a
+# broken build never reaches the registry.
+RUN mvn -q clean package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
