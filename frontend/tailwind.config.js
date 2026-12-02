@@ -1,36 +1,40 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-    content: ['./src/**/*.{js,jsx}'],
+    content: ['./src/**/*.{js,jsx,mdx}'],
     theme: {
         extend: {
             colors: {
-                // SpringBank's own identity: deep navy + teal + amber.
+                // SpringBank identity — "Spring" direction:
+                // deep midnight ink, spring emerald, sun amber.
+                // Inspired by Brex's dark sophistication, Chime's
+                // friendly green and Jupiter's bold colour blocks —
+                // but this palette is SpringBank's own.
                 brand: {
-                    50: '#f0fdfa',
-                    100: '#ccfbf1',
-                    200: '#99f6e4',
-                    300: '#5eead4',
-                    400: '#2dd4bf',
-                    500: '#14b8a6',
-                    600: '#0d9488',
-                    700: '#0f766e',
-                    800: '#115e59',
-                    900: '#134e4a',
+                    50: '#E8FAF3',
+                    100: '#C6F2E1',
+                    200: '#8FE7C4',
+                    300: '#45D6A0',
+                    400: '#14C184',
+                    500: '#00B578',
+                    600: '#009E68',
+                    700: '#007E54',
+                    800: '#006343',
+                    900: '#004F36',
                 },
-                accent: '#f59e0b',
-                accentDark: '#d97706',
-                lime: { accent: '#9fe870' },
-                ink: '#0f2a43',
-                mist: '#f4f6f8',
+                ink: '#0A1F33',
+                mist: '#F4F7F5',
+                accent: '#FFB020',
+                accentDark: '#E89A00',
+                lime: { accent: '#9FE870' },
             },
             fontFamily: {
-                sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             boxShadow: {
-                card: '0 1px 2px rgba(15, 42, 67, 0.05), 0 4px 16px rgba(15, 42, 67, 0.06)',
-                lift: '0 4px 12px rgba(15, 42, 67, 0.08), 0 12px 32px rgba(15, 42, 67, 0.10)',
+                card: '0 1px 3px rgba(10,31,51,0.08), 0 1px 2px rgba(10,31,51,0.04)',
+                lift: '0 10px 30px rgba(10,31,51,0.14), 0 2px 6px rgba(10,31,51,0.06)',
             },
         },
     },
     plugins: [],
-};
+}

@@ -20,7 +20,7 @@ export function Logo({ dark = false }) {
                 <Landmark className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className={`text-xl font-extrabold tracking-tight ${dark ? 'text-white' : 'text-ink'}`}>
-                Spring<span className="text-brand-600">Bank</span>
+                Spring<span className="text-brand-500">Bank</span>
             </span>
         </Link>
     )
@@ -72,10 +72,10 @@ export default function PublicLayout({ children }) {
             </header>
             <main className="flex-1">{children}</main>
             <footer className="bg-ink text-white">
-                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-4 sm:px-6 lg:px-8">
+                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
                     <div>
                         <Logo dark />
-                        <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">A modern, simple way to manage your money — accounts, deposits, withdrawals and transfers, all in one place.</p>
+                        <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">Manage your accounts, move money and track every transaction through one secure digital experience.</p>
                     </div>
                     <div>
                         <h3 className="text-sm font-bold uppercase tracking-wide text-accent">Pages</h3>
@@ -91,16 +91,22 @@ export default function PublicLayout({ children }) {
                             <li><Link href="/login" className="transition hover:text-white">Log in</Link></li>
                             <li><Link href="/register" className="transition hover:text-white">Create account</Link></li>
                             <li><Link href="/dashboard" className="transition hover:text-white">Dashboard</Link></li>
-                            <li><Link href="/transfer" className="transition hover:text-white">Send money</Link></li>
+                            <li><Link href="/transfer" className="transition hover:text-white">Transfer money</Link></li>
                         </ul>
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold uppercase tracking-wide text-accent">Security</h3>
-                        <p className="mt-4 text-sm leading-relaxed text-white/60">Sign-in is protected by JWT authentication with a 1-hour session. Never share your password or token. SpringBank will never ask for them.</p>
+                        <h3 className="text-sm font-bold uppercase tracking-wide text-accent">Built on</h3>
+                        <p className="mt-4 text-sm leading-relaxed text-white/60">Java 21 · Spring Boot 4.1.1 · PostgreSQL · Next.js 15 · JWT authentication with 1-hour sessions.</p>
                     </div>
                 </div>
-                <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-white/40">
-                    © {new Date().getFullYear()} SpringBank. Demo — no real money moves. SpringBank is not a licensed bank.
+                <div className="border-t border-white/10 px-4 py-5 sm:px-6 lg:px-8">
+                    <p className="mx-auto max-w-7xl text-xs leading-relaxed text-white/40">
+                        SpringBank is a demo banking application. It is not a licensed bank, holds no real money,
+                        and offers no cards, loans, investments or international payments. Banking services on this
+                        site are provided by the SpringBank Spring Boot API, and only the features the backend
+                        supports are listed here.
+                    </p>
+                    <p className="mx-auto mt-2 max-w-7xl text-xs text-white/40">© {new Date().getFullYear()} SpringBank.</p>
                 </div>
             </footer>
             <Toast />

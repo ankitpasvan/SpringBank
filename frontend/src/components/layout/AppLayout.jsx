@@ -6,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation'
 import {
     ArrowLeftRight,
     CreditCard,
-    Globe,
     LayoutDashboard,
     LogOut,
     Menu,
@@ -18,22 +17,12 @@ import { useAuth } from '@/context/AuthContext.jsx'
 import { Logo } from './PublicLayout.jsx'
 import Toast from '../common/Toast.jsx'
 
-const NAV_SECTIONS = [
-    {
-        label: 'Money',
-        items: [
-            { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-            { to: '/accounts', label: 'My Accounts', Icon: CreditCard },
-            { to: '/transfer', label: 'Send Money', Icon: ArrowLeftRight },
-            { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
-        ],
-    },
-    {
-        label: 'Manage',
-        items: [
-            { to: '/profile', label: 'Profile', Icon: User },
-        ],
-    },
+const NAV = [
+    { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+    { to: '/accounts', label: 'Accounts', Icon: CreditCard },
+    { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
+    { to: '/transfer', label: 'Transfer money', Icon: ArrowLeftRight },
+    { to: '/profile', label: 'Profile', Icon: User },
 ]
 
 function SidebarContent({ onNavigate }) {
@@ -52,45 +41,28 @@ function SidebarContent({ onNavigate }) {
             <div className="flex h-16 items-center px-5">
                 <Logo />
             </div>
-            <nav className="mt-2 flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Main">
-                {NAV_SECTIONS.map((section) => (
-                    <div key={section.label}>
-                        <p className="px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">{section.label}</p>
-                        <div className="space-y-1">
-                            {section.items.map(({ to, label, Icon }) => {
-                                const isActive = pathname === to || (to !== '/dashboard' && pathname.startsWith(to))
-                                return (
-                                    <Link
-                                        key={to}
-                                        href={to}
-                                        onClick={onNavigate}
-                                        aria-current={isActive ? 'page' : undefined}
-                                        className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                                            isActive
-                                                ? 'bg-ink text-white shadow-sm'
-                                                : 'text-slate-600 hover:bg-slate-100 hover:text-ink'
-                                        }`}
-                                    >
-                                        <Icon className={`h-5 w-5 transition group-hover:scale-110 ${isActive ? 'text-accent' : ''}`} aria-hidden="true" />
-                                        {label}
-                                        {isActive && <span className="ml-auto h-2 w-2 rounded-full bg-accent" aria-hidden="true" />}
-                                    </Link>
-                                )
-                            })}
-                        </div>
-                    </div>
-                ))}
-                <div>
-                    <p className="px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Website</p>
-                    <Link href="/" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-ink">
-                        <Globe className="h-5 w-5" aria-hidden="true" />
-                        Back to website
-                    </Link>
-                </div>
+            <nav className="mt-2 flex-1 space-y-1 px-3" aria-label="Main">
+                {NAV.map(({ to, label, Icon }) => {
+                    const isActive = pathname === to || (to !== '/dashboard' && pathname.startsWith(to))
+                    return (
+                        <Link
+                            key={to}
+                            href={to}
+                            onClick={onNavigate}
+                            aria-current={isActive ? 'page' : undefined}
+                            className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                                isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-ink'
+                            }`}
+                        >
+                            <Icon className="h-5 w-5" aria-hidden="true" />
+                            {label}
+                        </Link>
+                    )
+                })}
             </nav>
             <div className="border-t border-slate-100 p-3">
-                <div className="mb-2 flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-slate-50">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">
+                <div className="mb-2 flex items-center gap-3 rounded-xl px-2 py-2">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
             {(user?.name || 'S').charAt(0).toUpperCase()}
           </span>
                     <div className="min-w-0">
@@ -101,7 +73,7 @@ function SidebarContent({ onNavigate }) {
                 <button
                     type="button"
                     onClick={handleLogout}
-                    className="btn-press flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                    className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
                 >
                     <LogOut className="h-5 w-5" aria-hidden="true" />
                     Log out
@@ -117,10 +89,12 @@ export default function AppLayout({ children }) {
 
     return (
         <div className="flex min-h-screen bg-mist">
+            {/* Desktop sidebar */}
             <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-100 bg-white lg:block">
                 <SidebarContent />
             </aside>
 
+            {/* Mobile drawer */}
             {drawerOpen && (
                 <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
                     <div className="absolute inset-0 bg-ink/50" onClick={() => setDrawerOpen(false)} />
@@ -152,10 +126,10 @@ export default function AppLayout({ children }) {
                         <p className="truncate text-sm font-semibold text-ink">
                             {user ? `Welcome back, ${user.name.split(' ')[0]}` : 'SpringBank'}
                         </p>
-                        <p className="hidden text-xs text-slate-500 sm:block">Your money, clearly organised.</p>
+                        <p className="hidden text-xs text-slate-500 sm:block">Accounts, transfers and history in one place.</p>
                     </div>
                     <span className="hidden items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 sm:inline-flex">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-brand-500" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" />
             Secure session
           </span>
                 </header>

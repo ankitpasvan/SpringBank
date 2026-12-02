@@ -33,10 +33,10 @@ export default function ContactPage() {
         <PublicLayout>
             <section className="bg-ink text-white">
                 <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-                    <h1 className="display-headline max-w-4xl">Talk to us</h1>
+                    <h1 className="display-headline max-w-4xl">Contact SpringBank</h1>
                     <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-                        Questions about SpringBank, a bug you found, or an idea for the next feature?
-                        Write to us — we read everything.
+                        Questions about SpringBank, or a problem to report? Send a message and it will reach
+                        the developer directly.
                     </p>
                 </div>
             </section>
@@ -46,7 +46,7 @@ export default function ContactPage() {
                     <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Get in touch</h2>
                     <p className="mt-4 max-w-md text-lg leading-relaxed text-slate-600">
                         This form opens your email app with a pre-filled message. There is no contact
-                        backend in this demo, so nothing is sent to a server — your email goes directly
+                        backend in this demonstration, so nothing is sent to a server — your email goes directly
                         to the support address.
                     </p>
                     <a href={`mailto:${SUPPORT_EMAIL}`} className="card-hover mt-7 flex items-center gap-4 rounded-3xl border border-slate-100 bg-white p-6 shadow-card">
@@ -58,13 +58,13 @@ export default function ContactPage() {
                     </a>
                     <div className="mt-6 rounded-3xl bg-ink p-6 text-white">
                         <p className="text-lg font-bold">Before you write</p>
-                        <p className="mt-2 text-sm leading-relaxed text-white/70">For account problems, include the email you registered with. Never include your password or JWT token — support will never ask for them.</p>
+                        <p className="mt-2 text-sm leading-relaxed text-white/70">For account problems, include the email you registered with. Never include your password or token — support will never ask for them.</p>
                     </div>
                 </div>
 
                 <form onSubmit={submit} noValidate className="h-fit rounded-3xl border border-slate-100 bg-white p-6 shadow-card sm:p-8">
                     <label className="block text-sm font-semibold">Your name
-                        <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} maxLength={100} placeholder="Full name" className="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20" />
+                        <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} maxLength={100} placeholder="Enter your full name" className="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20" />
                     </label>
                     <label className="mt-4 block text-sm font-semibold">Email
                         <input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} maxLength={100} placeholder="you@example.com" className="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20" />

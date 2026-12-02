@@ -5,7 +5,7 @@ import PublicLayout from '@/components/layout/PublicLayout.jsx'
 const VALUES = [
     { title: 'Clarity first', text: 'Every transaction shows the balance after it. No hidden numbers, no guessing where your money went.' },
     { title: 'Safety by design', text: 'Atomic transfers, pessimistic locking, idempotency keys and ownership checks — the backend refuses anything unsafe.' },
-    { title: 'Honest scope', text: 'SpringBank does only what its backend supports. No fake cards, no fake international transfers, no pretend features.' },
+    { title: 'Honest scope', text: 'SpringBank offers only what its backend provides. No cards, no loans, no international transfers, no features presented as available when they are not.' },
 ]
 
 export default function AboutPage() {
@@ -13,11 +13,11 @@ export default function AboutPage() {
         <PublicLayout>
             <section className="bg-ink text-white">
                 <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-                    <h1 className="display-headline max-w-4xl">Banking, built clearly — by a developer, for real use</h1>
+                    <h1 className="display-headline max-w-4xl">A digital banking application, built on Spring Boot</h1>
                     <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-                        SpringBank is a full-stack banking application: a Spring Boot backend with PostgreSQL,
-                        and a Next.js frontend. It was built to demonstrate secure API design, transaction
-                        safety and honest engineering — not to look like a bank it is not.
+                        SpringBank provides accounts, deposits, withdrawals, transfers and transaction history
+                        through a Spring Boot API and a Next.js frontend. It is a demonstration application:
+                        it is not a licensed bank, and it holds no real money.
                     </p>
                 </div>
             </section>
@@ -27,12 +27,12 @@ export default function AboutPage() {
                     <div>
                         <h2 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">What SpringBank is — and what it is not</h2>
                         <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate-600">
-                            It is a working demo bank. You can register, open accounts, deposit, withdraw,
-                            transfer and see your history. It is not a licensed bank, it holds no real money,
-                            and it cannot move money internationally.
+                            It is a working demonstration of secure banking APIs. You can register, open accounts,
+                            deposit, withdraw, transfer and review your history. It is not a licensed bank, it holds
+                            no real money, and it cannot move money internationally.
                         </p>
                         <ul className="mt-6 space-y-3">
-                            {['Java 21 + Spring Boot 4.1.1 + PostgreSQL', 'Next.js 15 + React 19 + Tailwind CSS', 'JWT auth, BCrypt passwords, Swagger docs'].map((t) => (
+                            {['Java 21 + Spring Boot 4.1.1 + PostgreSQL', 'Next.js 15 + React 19 + Tailwind CSS', 'JWT authentication, BCrypt passwords, Swagger API documentation'].map((t) => (
                                 <li key={t} className="flex items-center gap-2.5 font-semibold text-ink">
                                     <CheckCircle2 className="h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />{t}
                                 </li>
@@ -47,7 +47,7 @@ export default function AboutPage() {
 
             <section className="bg-brand-700 py-16 text-white sm:py-20">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl">What we believe</h2>
+                    <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl">How SpringBank is built</h2>
                     <div className="mt-10 grid gap-5 md:grid-cols-3">
                         {VALUES.map(({ title, text }) => (
                             <article key={title} className="rounded-3xl bg-white/10 p-7 transition hover:bg-white/15">
