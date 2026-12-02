@@ -167,4 +167,25 @@ class AccountControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Account not found with id: missing"));
     }
+
+    @Test
+    void getAccountByNumber_ownerMatches_returns200() throws Exception {
+        when(accountService.getByAccountNumber("123456789012", "user-1"))
+                .thenReturn(sampleAccount("acc-1", "123456789012", AccountType.SAVINGS));
+
+        mockMvc.perform(get(URL + "/by-number/123456789012").principal(principal("user-1")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("acc-1"))
+                .andExpect(jsonPath("$.accountNumber").value("123456789012"));
+    }
+
+    @Test
+    void getAccountByNumber_differentOwner_returns404() throws Exception {
+        when(accountService.getByAccountNumber("123456789012", "someone-else"))
+                .thenThrow(new ResourceNotFoundException("Account not found with number: 123456789012"));
+
+        mockMvc.perform(get(URL + "/by-number/123456789012").principal(principal("someone-else")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Account not found with number: 123456789012"));
+    }
 }

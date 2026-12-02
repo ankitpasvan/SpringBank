@@ -40,6 +40,14 @@ public class AccountController {
         return accountService.getById(id, principal.getName());
     }
 
+    // Lets the transfer flow look up the receiver's account id from the
+    // 12-digit account number the user actually types (transfers need the UUID).
+    @GetMapping("/by-number/{accountNumber}")
+    public AccountResponse getAccountByNumber(Principal principal,
+                                              @PathVariable("accountNumber") String accountNumber) {
+        return accountService.getByAccountNumber(accountNumber, principal.getName());
+    }
+
     @GetMapping
     public List<AccountResponse> getAccountsByUserId(Principal principal) {
 

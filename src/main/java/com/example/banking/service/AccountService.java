@@ -75,6 +75,18 @@ public class AccountService {
         return AccountResponse.from(account);
     }
 
+    public AccountResponse getByAccountNumber(String accountNumber, String requesterId) {
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Account not found with number: " + accountNumber));
+
+        if (!account.getUserId().equals(requesterId)) {
+            throw new ResourceNotFoundException("Account not found with number: " + accountNumber);
+        }
+
+        return AccountResponse.from(account);
+    }
+
     public List<AccountResponse> getByUserId(String userId) {
         return accountRepository.findByUserId(userId).stream()
                 .map(AccountResponse::from)

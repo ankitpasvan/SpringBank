@@ -1,6 +1,8 @@
 package com.example.banking.security;
 
+import java.time.Instant;
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -69,12 +71,17 @@ public class JwtService {
         }
     }
 
-    /** Generates a signed token carrying the user's id and email, valid for jwt.expiration-ms. */
+    /**
+     * Generates a signed token carrying the user's id and email, valid for
+     * jwt.expiration-ms. The JTI (a random token id) is what the denylist
+     * uses to revoke one specific token on logout or password change.
+     */
     public String generateToken(String userId, String email) {
         Date issuedAt = new Date();
         Date expiresAt = new Date(issuedAt.getTime() + expirationMs);
 
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .claim(CLAIM_USER_ID, userId)
                 .claim(CLAIM_EMAIL, email)
                 .issuedAt(issuedAt)
@@ -91,6 +98,19 @@ public class JwtService {
     /** @throws InvalidTokenException if the token is missing, malformed, tampered with, or expired */
     public String extractEmail(String token) {
         return parseClaims(token).get(CLAIM_EMAIL, String.class);
+    }
+
+    /**
+     * @return the token's JTI claim, or null for tokens issued before Phase 1 (which carry no JTI)
+     * @throws InvalidTokenException if the token is missing, malformed, tampered with, or expired
+     */
+    public String extractJti(String token) {
+        return parseClaims(token).getId();
+    }
+
+    /** @throws InvalidTokenException if the token is missing, malformed, tampered with, or expired */
+    public Instant extractExpiration(String token) {
+        return parseClaims(token).getExpiration().toInstant();
     }
 
     private Claims parseClaims(String token) {

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.example.banking.exception.InvalidTokenException;
+import com.example.banking.service.TokenService;
 import tools.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.FilterChain;
@@ -25,10 +26,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtService jwtService;
+    private final TokenService tokenService;
     private final ObjectMapper objectMapper;
 
-    public JwtAuthenticationFilter(JwtService jwtService, ObjectMapper objectMapper) {
+    public JwtAuthenticationFilter(JwtService jwtService, TokenService tokenService, ObjectMapper objectMapper) {
         this.jwtService = jwtService;
+        this.tokenService = tokenService;
         this.objectMapper = objectMapper;
     }
 
@@ -46,6 +49,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             String userId = jwtService.extractUserId(token);
+            // A logged-out token must stop working at once, not live out its
+            // remaining hour. Tokens issued before Phase 1 carry no JTI and
+            // simply skip this check (they expire within the hour anyway).
+            if (tokenService.isAccessTokenRevoked(jwtService.extractJti(token))) {
+                SecurityContextHolder.clearContext();
+                SecurityResponseWriter.writeUnauthorized(request, response, objectMapper,
+                        "Token has been revoked");
+                return;
+            }
             Authentication authentication = new UsernamePasswordAuthenticationToken(userId, null, List.of());
             SecurityContextHolder.getContext().setAuthentication(authentication);
             filterChain.doFilter(request, response);

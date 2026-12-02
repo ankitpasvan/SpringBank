@@ -93,6 +93,27 @@ public class GlobalExceptionHandler {
                 request, Map.of());
     }
 
+    // 423 = the account is locked after too many failed login attempts
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<ErrorResponse> handleAccountLocked(AccountLockedException ex,
+                                                             HttpServletRequest request) {
+        return build(HttpStatus.LOCKED, ex.getMessage(), request, Map.of());
+    }
+
+    // 429 = too many login attempts from one IP address inside the rate-limit window
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimitExceeded(RateLimitExceededException ex,
+                                                                 HttpServletRequest request) {
+        return build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request, Map.of());
+    }
+
+    // 401 = a refresh token that is unknown, revoked, or expired
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidToken(InvalidTokenException ex,
+                                                            HttpServletRequest request) {
+        return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, Map.of());
+    }
+
     // A query/path parameter has the wrong type, e.g. ?page=abc, ?type=FOO or ?from=not-a-date
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex,

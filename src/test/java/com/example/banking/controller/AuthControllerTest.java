@@ -4,6 +4,8 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -27,7 +29,10 @@ import com.example.banking.dto.UserResponse;
 import com.example.banking.exception.DuplicateEmailException;
 import com.example.banking.exception.GlobalExceptionHandler;
 import com.example.banking.exception.InvalidCredentialsException;
+import com.example.banking.exception.InvalidTokenException;
 import com.example.banking.security.JwtService;
+import com.example.banking.service.LoginRateLimiter;
+import com.example.banking.service.TokenService;
 import com.example.banking.service.UserService;
 
 
@@ -36,6 +41,8 @@ class AuthControllerTest {
 
     private static final String REGISTER_URL = "/api/auth/register";
     private static final String LOGIN_URL = "/api/auth/login";
+    private static final String REFRESH_URL = "/api/auth/refresh";
+    private static final String LOGOUT_URL = "/api/auth/logout";
 
     @Mock
     private UserService userService;
@@ -43,11 +50,18 @@ class AuthControllerTest {
     @Mock
     private JwtService jwtService;
 
+    @Mock
+    private TokenService tokenService;
+
+    @Mock
+    private LoginRateLimiter loginRateLimiter;
+
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(userService, jwtService))
+        mockMvc = MockMvcBuilders.standaloneSetup(
+                        new AuthController(userService, jwtService, tokenService, loginRateLimiter))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
@@ -138,19 +152,21 @@ class AuthControllerTest {
                 .andExpect(content().string(not(containsString("secret internal detail"))));
     }
 
-    // ---------- /login (new) ----------
+    // ---------- /login ----------
 
     @Test
     void login_validCredentials_returns200_withTokenAndUser() throws Exception {
         when(userService.verifyCredentials("ankit@example.com", "SecurePassword123"))
                 .thenReturn(new UserResponse("1", "Ankit", "ankit@example.com", Instant.now()));
         when(jwtService.generateToken("1", "ankit@example.com")).thenReturn("fake.jwt.token");
+        when(tokenService.createRefreshToken("1")).thenReturn("fake.refresh.token");
 
         mockMvc.perform(post(LOGIN_URL).contentType(MediaType.APPLICATION_JSON).content("""
                 {"email":"ankit@example.com","password":"SecurePassword123"}
                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").value("fake.jwt.token"))
+                .andExpect(jsonPath("$.refreshToken").value("fake.refresh.token"))
                 .andExpect(jsonPath("$.user.id").value("1"))
                 .andExpect(jsonPath("$.user.name").value("Ankit"))
                 .andExpect(jsonPath("$.user.email").value("ankit@example.com"))
@@ -218,5 +234,75 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(userService, jwtService);
+    }
+
+    // ---------- /refresh (Phase 1) ----------
+
+    @Test
+    void refresh_validToken_returns200_withNewTokens() throws Exception {
+        when(tokenService.rotateRefreshToken("old.refresh.token"))
+                .thenReturn(new TokenService.RotationResult("1", "new.refresh.token"));
+        when(userService.getProfile("1"))
+                .thenReturn(new UserResponse("1", "Ankit", "ankit@example.com", Instant.now()));
+        when(jwtService.generateToken("1", "ankit@example.com")).thenReturn("new.access.token");
+
+        mockMvc.perform(post(REFRESH_URL).contentType(MediaType.APPLICATION_JSON).content("""
+                {"refreshToken":"old.refresh.token"}
+                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("new.access.token"))
+                .andExpect(jsonPath("$.refreshToken").value("new.refresh.token"))
+                .andExpect(jsonPath("$.user.id").value("1"));
+    }
+
+    @Test
+    void refresh_revokedToken_returns401() throws Exception {
+        when(tokenService.rotateRefreshToken("old.refresh.token"))
+                .thenThrow(new InvalidTokenException("Refresh token has been revoked"));
+
+        mockMvc.perform(post(REFRESH_URL).contentType(MediaType.APPLICATION_JSON).content("""
+                {"refreshToken":"old.refresh.token"}
+                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Refresh token has been revoked"));
+
+        verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void refresh_missingToken_returns400() throws Exception {
+        mockMvc.perform(post(REFRESH_URL).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.refreshToken").exists());
+
+        verifyNoInteractions(tokenService, jwtService);
+    }
+
+    // ---------- /logout (Phase 1) ----------
+
+    @Test
+    void logout_returns204_andRevokesAccessToken() throws Exception {
+        Instant expiry = Instant.now().plusSeconds(3600);
+        when(jwtService.extractJti("access.token.here")).thenReturn("jti-1");
+        when(jwtService.extractExpiration("access.token.here")).thenReturn(expiry);
+
+        mockMvc.perform(post(LOGOUT_URL).header("Authorization", "Bearer access.token.here"))
+                .andExpect(status().isNoContent());
+
+        verify(tokenService).revokeAccessToken(eq("jti-1"), eq(expiry));
+    }
+
+    @Test
+    void logout_withRefreshToken_alsoRevokesIt() throws Exception {
+        when(jwtService.extractJti("access.token.here")).thenReturn("jti-1");
+        when(jwtService.extractExpiration("access.token.here")).thenReturn(Instant.now().plusSeconds(3600));
+
+        mockMvc.perform(post(LOGOUT_URL).header("Authorization", "Bearer access.token.here")
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                {"refreshToken":"old.refresh.token"}
+                                """))
+                .andExpect(status().isNoContent());
+
+        verify(tokenService).revokeRefreshToken("old.refresh.token");
     }
 }

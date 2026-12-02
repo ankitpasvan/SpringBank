@@ -27,6 +27,13 @@ public class User {
     @Column(nullable = false)
     private String passwordHash;
 
+    // Login lockout (Phase 1): consecutive failed login attempts on this account.
+    @Column(nullable = false)
+    private int failedLoginAttempts;
+
+    // Login lockout (Phase 1): set when the account locks; null when it is not locked.
+    private Instant lockedUntil;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -63,6 +70,31 @@ public class User {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public int getFailedLoginAttempts() {
+        return failedLoginAttempts;
+    }
+
+    public void setFailedLoginAttempts(int failedLoginAttempts) {
+        this.failedLoginAttempts = failedLoginAttempts;
+    }
+
+    public Instant getLockedUntil() {
+        return lockedUntil;
+    }
+
+    public void setLockedUntil(Instant lockedUntil) {
+        this.lockedUntil = lockedUntil;
+    }
+
+    /** True while the lockout window is still running; a past lockedUntil means the lock has expired. */
+    public boolean isLocked() {
+        return lockedUntil != null && lockedUntil.isAfter(Instant.now());
     }
 
     public Instant getCreatedAt() {

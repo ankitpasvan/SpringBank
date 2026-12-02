@@ -20,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.example.banking.exception.InvalidTokenException;
+import com.example.banking.service.TokenService;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -32,6 +33,9 @@ class JwtAuthenticationFilterTest {
 
     @Mock
     private JwtService jwtService;
+
+    @Mock
+    private TokenService tokenService;
 
     @Mock
     private HttpServletRequest request;
@@ -48,7 +52,7 @@ class JwtAuthenticationFilterTest {
     void setUp() {
 
         ObjectMapper objectMapper = JsonMapper.builder().findAndAddModules().build();
-        filter = new JwtAuthenticationFilter(jwtService, objectMapper);
+        filter = new JwtAuthenticationFilter(jwtService, tokenService, objectMapper);
     }
 
     @AfterEach
@@ -80,6 +84,8 @@ class JwtAuthenticationFilterTest {
     void validToken_setsAuthenticationWithUserIdAsPrincipal_thenContinuesChain() throws Exception {
         when(request.getHeader("Authorization")).thenReturn("Bearer valid.token.here");
         when(jwtService.extractUserId("valid.token.here")).thenReturn("user-123");
+        when(jwtService.extractJti("valid.token.here")).thenReturn("jti-1");
+        when(tokenService.isAccessTokenRevoked("jti-1")).thenReturn(false);
 
         filter.doFilterInternal(request, response, filterChain);
 
@@ -119,5 +125,23 @@ class JwtAuthenticationFilterTest {
 
         verify(filterChain, never()).doFilter(request, response);
         assertTrue(stringWriter.toString().contains("Token has expired"));
+    }
+
+    @Test
+    void revokedToken_doesNotContinueChain_andWrites401Json() throws Exception {
+        when(request.getHeader("Authorization")).thenReturn("Bearer revoked.token.here");
+        when(request.getRequestURI()).thenReturn("/api/accounts/123");
+        when(jwtService.extractUserId("revoked.token.here")).thenReturn("user-123");
+        when(jwtService.extractJti("revoked.token.here")).thenReturn("jti-1");
+        when(tokenService.isAccessTokenRevoked("jti-1")).thenReturn(true);
+        StringWriter stringWriter = new StringWriter();
+        when(response.getWriter()).thenReturn(new PrintWriter(stringWriter));
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        verify(filterChain, never()).doFilter(request, response);
+        verify(response).setStatus(401);
+        assertTrue(stringWriter.toString().contains("Token has been revoked"));
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
     }
 }
