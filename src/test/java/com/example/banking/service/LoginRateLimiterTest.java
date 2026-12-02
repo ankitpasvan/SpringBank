@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import java.time.Duration;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -21,6 +23,16 @@ class LoginRateLimiterTest {
 
     @Mock
     private RedisClient redisClient;
+
+    @BeforeEach
+    void redisDownByDefault() {
+        // An unstubbed mock would return 0L for increment(), which the limiter
+        // would read as "Redis is up, count is 0" - so the in-memory tests must
+        // explicitly say Redis is down (null) to exercise the fallback window.
+        // Lenient: the Redis-counter test overrides this stub, and the config
+        // test never calls increment() at all - neither may fail the suite.
+        lenient().when(redisClient.increment(anyString(), any(Duration.class))).thenReturn(null);
+    }
 
     @Test
     void allowsUpToMaxAttempts_thenBlocks() {
