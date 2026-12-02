@@ -85,6 +85,19 @@
 			<version>3.1.1</version>
 		</dependency>
 
+		<!-- Flyway database migrations (Phase 0): versioned schema, baseline for existing DBs.
+		     The starter (not flyway-core alone) is required on Boot 4.x: the Flyway
+		     auto-configuration lives in the spring-boot-flyway module it pulls in. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
+
 		<!-- Development tools -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

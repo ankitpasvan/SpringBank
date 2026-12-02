@@ -29,7 +29,7 @@ services:
       - key: FRONTEND_URL
         value: https://springbank.vercel.app
       - key: DDL_AUTO
-        value: update
+        value: validate
 
 databases:
   - name: springbank-db

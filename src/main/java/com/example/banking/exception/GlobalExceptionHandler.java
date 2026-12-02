@@ -75,6 +75,24 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, Map.of());
     }
 
+    // A value is well-typed but breaks a rule the code enforces itself
+    // (e.g. a validation rule in a service).
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex,
+                                                               HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, Map.of());
+    }
+
+    // BigDecimal.setScale(..., RoundingMode.UNNECESSARY) throws ArithmeticException
+    // (not IllegalArgumentException) when rounding would be needed, e.g. an amount
+    // with more than 2 decimal places. That is a client error, not a 500.
+    @ExceptionHandler(ArithmeticException.class)
+    public ResponseEntity<ErrorResponse> handleArithmetic(ArithmeticException ex,
+                                                          HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "Amount must have at most 2 decimal places",
+                request, Map.of());
+    }
+
     // A query/path parameter has the wrong type, e.g. ?page=abc, ?type=FOO or ?from=not-a-date
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex,

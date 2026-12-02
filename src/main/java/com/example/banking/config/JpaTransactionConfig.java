@@ -9,7 +9,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @Configuration
 @EnableTransactionManagement
-public class MongoTransactionConfig {
+// Renamed from MongoTransactionConfig in Phase 0: this is the JPA transaction
+// manager and has nothing to do with MongoDB.
+public class JpaTransactionConfig {
 
     @Bean
     public PlatformTransactionManager transactionManager(
