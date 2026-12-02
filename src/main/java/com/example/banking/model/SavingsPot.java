@@ -39,6 +39,13 @@ public class SavingsPot {
     @Column(length = 50)
     private String icon;
 
+    /** Monthly auto-deposit amount. Null = no recurring deposit enrolled. */
+    @Column(precision = 19, scale = 2)
+    private BigDecimal autoDepositAmount;
+
+    /** Account the monthly auto-deposit is taken from. Null = not enrolled. */
+    private String autoDepositAccountId;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -68,7 +75,11 @@ public class SavingsPot {
     public String getIcon() { return icon; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public BigDecimal getAutoDepositAmount() { return autoDepositAmount; }
+    public String getAutoDepositAccountId() { return autoDepositAccountId; }
 
     public void setBalance(BigDecimal balance) { this.balance = balance; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+    public void setAutoDepositAmount(BigDecimal autoDepositAmount) { this.autoDepositAmount = autoDepositAmount; }
+    public void setAutoDepositAccountId(String autoDepositAccountId) { this.autoDepositAccountId = autoDepositAccountId; }
 }

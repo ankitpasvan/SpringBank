@@ -34,8 +34,10 @@ public class TransactionHistoryController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(name = "to", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(name = "q", required = false) String description,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "20") int size) {
-        return transactionHistoryService.getHistory(accountId, principal.getName(), type, from, to, page, size);
+        return transactionHistoryService.getHistory(accountId, principal.getName(), type, from, to,
+                description, page, size);
     }
 }

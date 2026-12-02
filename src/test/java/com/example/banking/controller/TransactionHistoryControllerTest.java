@@ -63,7 +63,7 @@ class TransactionHistoryControllerTest {
         PageResponse<TransactionResponse> page = new PageResponse<>(
                 List.of(sampleTx(TransactionType.DEPOSIT), sampleTx(TransactionType.WITHDRAWAL)), 0, 20, 2, 1);
         when(transactionHistoryService.getHistory(eq("acc-1"), eq("user-1"), isNull(), isNull(), isNull(),
-                eq(0), eq(20))).thenReturn(page);
+                isNull(), eq(0), eq(20))).thenReturn(page);
 
         mockMvc.perform(get(URL).principal(principal("user-1")))
                 .andExpect(status().isOk())
@@ -77,7 +77,7 @@ class TransactionHistoryControllerTest {
     @Test
     void getHistory_withTypeFilter_passesTypeToService() throws Exception {
         when(transactionHistoryService.getHistory(eq("acc-1"), eq("user-1"), eq(TransactionType.DEPOSIT),
-                isNull(), isNull(), eq(0), eq(20)))
+                isNull(), isNull(), isNull(), eq(0), eq(20)))
                 .thenReturn(new PageResponse<>(List.of(sampleTx(TransactionType.DEPOSIT)), 0, 20, 1, 1));
 
         mockMvc.perform(get(URL).principal(principal("user-1")).param("type", "DEPOSIT"))
@@ -87,9 +87,20 @@ class TransactionHistoryControllerTest {
     }
 
     @Test
+    void getHistory_withDescriptionQuery_passesDescriptionToService() throws Exception {
+        when(transactionHistoryService.getHistory(eq("acc-1"), eq("user-1"), isNull(),
+                isNull(), isNull(), eq("salary"), eq(0), eq(20)))
+                .thenReturn(new PageResponse<>(List.of(sampleTx(TransactionType.DEPOSIT)), 0, 20, 1, 1));
+
+        mockMvc.perform(get(URL).principal(principal("user-1")).param("q", "salary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)));
+    }
+
+    @Test
     void getHistory_withDateRangeAndPaging_passesValuesToService() throws Exception {
         when(transactionHistoryService.getHistory(eq("acc-1"), eq("user-1"), isNull(),
-                eq(LocalDate.of(2026, 1, 1)), eq(LocalDate.of(2026, 1, 31)), eq(1), eq(5)))
+                eq(LocalDate.of(2026, 1, 1)), eq(LocalDate.of(2026, 1, 31)), isNull(), eq(1), eq(5)))
                 .thenReturn(new PageResponse<>(List.of(), 1, 5, 0, 0));
 
         mockMvc.perform(get(URL).principal(principal("user-1"))
@@ -117,7 +128,7 @@ class TransactionHistoryControllerTest {
     @Test
     void getHistory_invalidPageSize_returns400() throws Exception {
         when(transactionHistoryService.getHistory(eq("acc-1"), eq("user-1"), isNull(), isNull(), isNull(),
-                eq(0), eq(500)))
+                isNull(), eq(0), eq(500)))
                 .thenThrow(new InvalidRequestException("Page size must be between 1 and 100"));
 
         mockMvc.perform(get(URL).principal(principal("user-1")).param("size", "500"))
@@ -128,7 +139,7 @@ class TransactionHistoryControllerTest {
     @Test
     void getHistory_accountNotFound_returns404() throws Exception {
         when(transactionHistoryService.getHistory(eq("acc-1"), eq("user-1"), isNull(), isNull(), isNull(),
-                eq(0), eq(20)))
+                isNull(), eq(0), eq(20)))
                 .thenThrow(new ResourceNotFoundException("Account not found with id: acc-1"));
 
         mockMvc.perform(get(URL).principal(principal("user-1")))
@@ -139,7 +150,7 @@ class TransactionHistoryControllerTest {
     @Test
     void getHistory_differentOwner_returns404() throws Exception {
         when(transactionHistoryService.getHistory(eq("acc-1"), eq("someone-else"), isNull(), isNull(), isNull(),
-                eq(0), eq(20)))
+                isNull(), eq(0), eq(20)))
                 .thenThrow(new ResourceNotFoundException("Account not found with id: acc-1"));
 
         mockMvc.perform(get(URL).principal(principal("someone-else")))

@@ -36,8 +36,12 @@ class TransactionSearchRepositoryTest {
     private TransactionSearchRepository repository;
 
     private Transaction tx(String accountId, TransactionType type, String createdAt) {
+        return tx(accountId, type, createdAt, null);
+    }
+
+    private Transaction tx(String accountId, TransactionType type, String createdAt, String description) {
         Transaction transaction = new Transaction(accountId, type, new BigDecimal("10.00"),
-                new BigDecimal("10.00"), null);
+                new BigDecimal("10.00"), description);
         ReflectionTestUtils.setField(transaction, "createdAt", Instant.parse(createdAt));
         return transactionRepository.save(transaction);
     }
@@ -56,7 +60,7 @@ class TransactionSearchRepositoryTest {
 
     @Test
     void search_noFilters_returnsOnlyThisAccountsTransactionsNewestFirst() {
-        Page<Transaction> page = repository.search(ACCOUNT_ID, null, null, null, newestFirst(0, 20));
+        Page<Transaction> page = repository.search(ACCOUNT_ID, null, null, null, null, newestFirst(0, 20));
 
         assertEquals(3, page.getTotalElements());
         List<Instant> dates = page.getContent().stream().map(Transaction::getCreatedAt).toList();
@@ -67,7 +71,7 @@ class TransactionSearchRepositoryTest {
     @Test
     void search_withTypeFilter_returnsOnlyMatchingType() {
         Page<Transaction> page =
-                repository.search(ACCOUNT_ID, TransactionType.DEPOSIT, null, null, newestFirst(0, 20));
+                repository.search(ACCOUNT_ID, TransactionType.DEPOSIT, null, null, null, newestFirst(0, 20));
 
         assertEquals(2, page.getTotalElements());
         assertTrue(page.getContent().stream().allMatch(t -> t.getType() == TransactionType.DEPOSIT));
@@ -78,7 +82,7 @@ class TransactionSearchRepositoryTest {
         Instant from = Instant.parse("2026-01-15T00:00:00Z");
         Instant toExclusive = Instant.parse("2026-02-01T00:00:00Z");
 
-        Page<Transaction> page = repository.search(ACCOUNT_ID, null, from, toExclusive, newestFirst(0, 20));
+        Page<Transaction> page = repository.search(ACCOUNT_ID, null, from, toExclusive, null, newestFirst(0, 20));
 
         assertEquals(1, page.getTotalElements());
         assertEquals(TransactionType.WITHDRAWAL, page.getContent().get(0).getType());
@@ -86,8 +90,8 @@ class TransactionSearchRepositoryTest {
 
     @Test
     void search_pagination_returnsCorrectPageAndTotals() {
-        Page<Transaction> first = repository.search(ACCOUNT_ID, null, null, null, newestFirst(0, 2));
-        Page<Transaction> second = repository.search(ACCOUNT_ID, null, null, null, newestFirst(1, 2));
+        Page<Transaction> first = repository.search(ACCOUNT_ID, null, null, null, null, newestFirst(0, 2));
+        Page<Transaction> second = repository.search(ACCOUNT_ID, null, null, null, null, newestFirst(1, 2));
 
         assertEquals(3, first.getTotalElements());
         assertEquals(2, first.getTotalPages());
@@ -96,5 +100,16 @@ class TransactionSearchRepositoryTest {
         // no overlap between pages
         assertTrue(first.getContent().stream()
                 .noneMatch(t -> t.getId().equals(second.getContent().get(0).getId())));
+    }
+
+    @Test
+    void search_withDescriptionFilter_matchesCaseInsensitiveSubstring() {
+        tx(ACCOUNT_ID, TransactionType.DEPOSIT, "2026-03-01T10:00:00Z", "Salary from Acme Corp");
+        tx(ACCOUNT_ID, TransactionType.DEPOSIT, "2026-03-02T10:00:00Z", "Refund from store");
+
+        Page<Transaction> page = repository.search(ACCOUNT_ID, null, null, null, "ACME", newestFirst(0, 20));
+
+        assertEquals(1, page.getTotalElements());
+        assertEquals("Salary from Acme Corp", page.getContent().get(0).getDescription());
     }
 }

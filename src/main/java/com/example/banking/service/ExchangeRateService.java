@@ -16,9 +16,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.example.banking.dto.ExchangeRateResponse;
+import com.example.banking.dto.FxRateResponse;
+import com.example.banking.model.FxRate;
+import com.example.banking.repository.FxRateRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -46,18 +51,38 @@ public class ExchangeRateService {
     private static final List<String> SUPPORTED = List.of("INR", "USD", "EUR", "GBP", "AUD", "CAD", "SGD");
 
     private final RedisClient redisClient;
+    private final FxRateRepository fxRateRepository;
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(HTTP_TIMEOUT)
             .build();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Map<String, CachedRates> cache = new ConcurrentHashMap<>();
 
-    public ExchangeRateService(RedisClient redisClient) {
+    public ExchangeRateService(RedisClient redisClient, FxRateRepository fxRateRepository) {
         this.redisClient = redisClient;
+        this.fxRateRepository = fxRateRepository;
     }
 
     public List<String> supportedCurrencies() {
         return SUPPORTED;
+    }
+
+    /**
+     * Rates fetched live in the last {@code days} days, newest first (at most
+     * 100 rows). Only live provider rates are stored - the demo fallback is
+     * indicative and never appears here.
+     */
+    public List<FxRateResponse> getHistory(String base, String target, int days) {
+        if (days < 1 || days > 90) {
+            throw new IllegalArgumentException("Days must be between 1 and 90");
+        }
+        String cleanBase = normalise(base);
+        String cleanTarget = normalise(target);
+        Instant from = Instant.now().minus(Duration.ofDays(days));
+        return fxRateRepository.findByBaseCurrencyAndTargetCurrencyAndFetchedAtAfter(
+                        cleanBase, cleanTarget, from,
+                        PageRequest.of(0, 100, Sort.by(Sort.Direction.DESC, "fetchedAt")))
+                .map(FxRateResponse::from).getContent();
     }
 
     public ExchangeRateResponse getRates(String base, List<String> symbols) {
@@ -82,7 +107,27 @@ public class ExchangeRateService {
         ExchangeRateResponse fresh = fetchLive(cleanBase, cleanSymbols);
         cache.put(key, new CachedRates(fresh.rates(), fresh.fetchedAt(), fresh.fallback(), fresh.source(), Instant.now().plus(CACHE_TTL)));
         writeRedisCache(key, fresh);
+        persistLiveRates(fresh);
         return fresh;
+    }
+
+    /**
+     * Stores live provider rates for the history endpoint. Fallback rates are
+     * indicative demo data and are never persisted. A persistence failure
+     * must never break the rate lookup itself.
+     */
+    private void persistLiveRates(ExchangeRateResponse response) {
+        if (response.fallback()) {
+            return;
+        }
+        try {
+            for (Map.Entry<String, BigDecimal> entry : response.rates().entrySet()) {
+                fxRateRepository.save(new FxRate(response.base(), entry.getKey(), entry.getValue(),
+                        response.source(), response.fetchedAt()));
+            }
+        } catch (Exception ex) {
+            log.warn("Could not persist FX rates: {}", ex.getMessage());
+        }
     }
 
     public BigDecimal getRate(String from, String to) {

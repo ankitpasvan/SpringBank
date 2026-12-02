@@ -30,7 +30,17 @@ public record PotRequest(
         BigDecimal targetAmount,
 
         @Size(max = 50, message = "Icon must be at most 50 characters")
-        String icon
+        String icon,
+
+        /** Optional: monthly auto-deposit amount. Both this and autoDepositAccountId must be set to enrol. */
+        @DecimalMin(
+                value = "0.01",
+                message = "Auto-deposit amount must be greater than zero"
+        )
+        BigDecimal autoDepositAmount,
+
+        /** Optional: account the monthly auto-deposit is taken from. */
+        String autoDepositAccountId
 
 ) {
 }

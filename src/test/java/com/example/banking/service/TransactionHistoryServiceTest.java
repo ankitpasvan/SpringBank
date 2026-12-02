@@ -60,11 +60,11 @@ class TransactionHistoryServiceTest {
     void getHistory_ownerMatches_returnsMappedPageResponse() {
         when(accountRepository.existsByIdAndUserId(ACCOUNT_ID, USER_ID)).thenReturn(true);
         Page<Transaction> page = new PageImpl<>(List.of(sampleTransaction()), PageRequest.of(0, 20), 1);
-        when(transactionSearchRepository.search(eq(ACCOUNT_ID), isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(transactionSearchRepository.search(eq(ACCOUNT_ID), isNull(), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(page);
 
         PageResponse<TransactionResponse> response =
-                historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, 0, 20);
+                historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, null, 0, 20);
 
         assertEquals(1, response.content().size());
         assertEquals(0, response.page());
@@ -82,7 +82,7 @@ class TransactionHistoryServiceTest {
         when(accountRepository.existsByIdAndUserId(ACCOUNT_ID, "someone-else")).thenReturn(false);
 
         assertThrows(ResourceNotFoundException.class,
-                () -> historyService.getHistory(ACCOUNT_ID, "someone-else", null, null, null, 0, 20));
+                () -> historyService.getHistory(ACCOUNT_ID, "someone-else", null, null, null, null, 0, 20));
     }
 
     @Test
@@ -90,25 +90,25 @@ class TransactionHistoryServiceTest {
         when(accountRepository.existsByIdAndUserId(ACCOUNT_ID, USER_ID)).thenReturn(false);
 
         assertThrows(ResourceNotFoundException.class,
-                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, 0, 20));
+                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, null, 0, 20));
     }
 
     @Test
     void getHistory_negativePage_throwsInvalidRequest() {
         assertThrows(InvalidRequestException.class,
-                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, -1, 20));
+                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, null, -1, 20));
     }
 
     @Test
     void getHistory_sizeZero_throwsInvalidRequest() {
         assertThrows(InvalidRequestException.class,
-                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, 0, 0));
+                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, null, 0, 0));
     }
 
     @Test
     void getHistory_sizeAboveMax_throwsInvalidRequest() {
         assertThrows(InvalidRequestException.class,
-                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, 0,
+                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, null, 0,
                         TransactionHistoryService.MAX_PAGE_SIZE + 1));
     }
 
@@ -118,22 +118,36 @@ class TransactionHistoryServiceTest {
         LocalDate to = LocalDate.of(2026, 1, 1);
 
         assertThrows(InvalidRequestException.class,
-                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, from, to, 0, 20));
+                () -> historyService.getHistory(ACCOUNT_ID, USER_ID, null, from, to, null, 0, 20));
     }
 
     @Test
     void getHistory_sortsNewestFirst() {
         when(accountRepository.existsByIdAndUserId(ACCOUNT_ID, USER_ID)).thenReturn(true);
-        when(transactionSearchRepository.search(eq(ACCOUNT_ID), isNull(), any(), any(), any(Pageable.class)))
+        when(transactionSearchRepository.search(eq(ACCOUNT_ID), isNull(), any(), any(), isNull(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of()));
 
         historyService.getHistory(ACCOUNT_ID, USER_ID, null, LocalDate.of(2026, 1, 1),
-                LocalDate.of(2026, 1, 31), 0, 20);
+                LocalDate.of(2026, 1, 31), null, 0, 20);
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
-        verify(transactionSearchRepository).search(eq(ACCOUNT_ID), isNull(), any(), any(), pageableCaptor.capture());
+        verify(transactionSearchRepository).search(eq(ACCOUNT_ID), isNull(), any(), any(), isNull(), pageableCaptor.capture());
         Pageable used = pageableCaptor.getValue();
         assertEquals(org.springframework.data.domain.Sort.Direction.DESC,
                 used.getSort().getOrderFor("createdAt").getDirection());
+    }
+
+    @Test
+    void getHistory_descriptionFilter_isPassedToRepository() {
+        when(accountRepository.existsByIdAndUserId(ACCOUNT_ID, USER_ID)).thenReturn(true);
+        when(transactionSearchRepository.search(eq(ACCOUNT_ID), isNull(), isNull(), isNull(), eq("salary"),
+                any(Pageable.class))).thenReturn(new PageImpl<>(List.of(sampleTransaction())));
+
+        PageResponse<TransactionResponse> response =
+                historyService.getHistory(ACCOUNT_ID, USER_ID, null, null, null, "salary", 0, 20);
+
+        assertEquals(1, response.content().size());
+        verify(transactionSearchRepository).search(eq(ACCOUNT_ID), isNull(), isNull(), isNull(), eq("salary"),
+                any(Pageable.class));
     }
 }

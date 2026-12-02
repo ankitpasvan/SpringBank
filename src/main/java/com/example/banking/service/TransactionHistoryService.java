@@ -35,7 +35,8 @@ public class TransactionHistoryService {
 
 
     public PageResponse<TransactionResponse> getHistory(String accountId, String userId, TransactionType type,
-                                                        LocalDate from, LocalDate to, int page, int size) {
+                                                        LocalDate from, LocalDate to, String description,
+                                                        int page, int size) {
         if (page < 0) {
             throw new InvalidRequestException("Page index must not be negative");
         }
@@ -59,7 +60,7 @@ public class TransactionHistoryService {
                 Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
 
         Page<Transaction> result = transactionSearchRepository.search(accountId, type, fromInstant,
-                toExclusive, pageable);
+                toExclusive, description, pageable);
 
         return PageResponse.from(result.map(TransactionResponse::from));
     }

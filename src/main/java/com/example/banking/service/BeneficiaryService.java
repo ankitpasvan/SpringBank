@@ -1,5 +1,6 @@
 package com.example.banking.service;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -47,17 +48,26 @@ public class BeneficiaryService {
         return BeneficiaryResponse.from(saved);
     }
 
+    /**
+     * What "verify" means here, stated plainly: the user confirms the
+     * beneficiary's details are well-formed - a valid IFSC format, or an
+     * account number of 9+ digits. SpringBank has no connection to the other
+     * bank, so it CANNOT check that the account exists or belongs to the
+     * named person. A "verified" beneficiary is a user-confirmed one, never
+     * a bank-verified one, and the frontend must say so.
+     */
     @Transactional
     public BeneficiaryResponse verify(String userId, String id) {
         Beneficiary beneficiary = beneficiaryRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Beneficiary not found with id: " + id));
-        // Mock verification (sandbox): Indian IFSC format or a 9+ digit account number passes.
+        // Format check only (sandbox): Indian IFSC format or a 9+ digit account number passes.
         boolean ifscOk = beneficiary.getIfsc() != null && beneficiary.getIfsc().matches("^[A-Z]{4}0[A-Z0-9]{6}$");
         boolean accountOk = beneficiary.getAccountNumber() != null && beneficiary.getAccountNumber().length() >= 9;
         if (!ifscOk && !accountOk) {
             throw new InvalidRequestException("Beneficiary could not be verified with the given details");
         }
         beneficiary.setVerified(true);
+        beneficiary.setVerifiedAt(Instant.now());
         return BeneficiaryResponse.from(beneficiaryRepository.save(beneficiary));
     }
 

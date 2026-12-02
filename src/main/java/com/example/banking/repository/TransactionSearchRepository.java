@@ -31,20 +31,20 @@ public class TransactionSearchRepository {
     private EntityManager entityManager;
 
     public Page<Transaction> search(String accountId, TransactionType type, Instant from,
-                                    Instant toExclusive, Pageable pageable) {
+                                    Instant toExclusive, String description, Pageable pageable) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
 
         // 1) total number of matching rows (needed for totalPages)
         CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
         Root<Transaction> countRoot = countQuery.from(Transaction.class);
         countQuery.select(cb.count(countRoot))
-                .where(filterPredicates(cb, countRoot, accountId, type, from, toExclusive));
+                .where(filterPredicates(cb, countRoot, accountId, type, from, toExclusive, description));
         long total = entityManager.createQuery(countQuery).getSingleResult();
 
         // 2) only the requested page: same filter + offset/limit/sort from the Pageable
         CriteriaQuery<Transaction> query = cb.createQuery(Transaction.class);
         Root<Transaction> root = query.from(Transaction.class);
-        query.where(filterPredicates(cb, root, accountId, type, from, toExclusive));
+        query.where(filterPredicates(cb, root, accountId, type, from, toExclusive, description));
         query.orderBy(sortOrders(cb, root, pageable.getSort()));
 
         TypedQuery<Transaction> typedQuery = entityManager.createQuery(query);
@@ -55,8 +55,30 @@ public class TransactionSearchRepository {
         return new PageImpl<>(content, pageable, total);
     }
 
+    /** Every transaction in the range, newest first - used by the statement export. */
+    public List<Transaction> searchAll(String accountId, Instant from, Instant toExclusive) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Transaction> query = cb.createQuery(Transaction.class);
+        Root<Transaction> root = query.from(Transaction.class);
+        query.where(filterPredicates(cb, root, accountId, null, from, toExclusive, null));
+        query.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("id")));
+        return entityManager.createQuery(query).getResultList();
+    }
+
+    /** The newest transaction strictly before {@code from}, if any - its balanceAfter is the statement's opening balance. */
+    public java.util.Optional<Transaction> findLastBefore(String accountId, Instant from) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Transaction> query = cb.createQuery(Transaction.class);
+        Root<Transaction> root = query.from(Transaction.class);
+        query.where(cb.equal(root.get("accountId"), accountId),
+                cb.lessThan(root.<Instant>get("createdAt"), from));
+        query.orderBy(cb.desc(root.get("createdAt")), cb.desc(root.get("id")));
+        return entityManager.createQuery(query).setMaxResults(1).getResultList().stream().findFirst();
+    }
+
     private Predicate[] filterPredicates(CriteriaBuilder cb, Root<Transaction> root, String accountId,
-                                         TransactionType type, Instant from, Instant toExclusive) {
+                                         TransactionType type, Instant from, Instant toExclusive,
+                                         String description) {
         List<Predicate> predicates = new ArrayList<>();
         predicates.add(cb.equal(root.get("accountId"), accountId));
         if (type != null) {
@@ -67,6 +89,13 @@ public class TransactionSearchRepository {
         }
         if (toExclusive != null) {
             predicates.add(cb.lessThan(root.<Instant>get("createdAt"), toExclusive));
+        }
+        if (description != null && !description.isBlank()) {
+            // Case-insensitive "contains". % and _ in the query are escaped so
+            // they match literally instead of acting as wildcards.
+            String escaped = description.trim().toLowerCase()
+                    .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+            predicates.add(cb.like(cb.lower(root.get("description")), "%" + escaped + "%", '\\'));
         }
         return predicates.toArray(new Predicate[0]);
     }

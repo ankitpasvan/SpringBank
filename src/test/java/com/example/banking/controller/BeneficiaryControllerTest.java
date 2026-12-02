@@ -53,7 +53,7 @@ class BeneficiaryControllerTest {
 
     private BeneficiaryResponse sample(String id, boolean verified) {
         return new BeneficiaryResponse(id, "Emergency", "Ankit Pasvan", "INR", "India",
-                "123456789012", "SBIN0123456", "State Bank", null, verified, Instant.now());
+                "123456789012", "SBIN0123456", "State Bank", null, verified, null, Instant.now());
     }
 
     private String validRequestJson() {

@@ -12,6 +12,8 @@ public record PotResponse(
         BigDecimal targetAmount,
         BigDecimal balance,
         String icon,
+        BigDecimal autoDepositAmount,
+        String autoDepositAccountId,
         Instant createdAt,
         Instant updatedAt
 ) {
@@ -19,6 +21,7 @@ public record PotResponse(
     public static PotResponse from(SavingsPot pot) {
         return new PotResponse(
                 pot.getId(), pot.getName(), pot.getCurrency(), pot.getTargetAmount(),
-                pot.getBalance(), pot.getIcon(), pot.getCreatedAt(), pot.getUpdatedAt());
+                pot.getBalance(), pot.getIcon(), pot.getAutoDepositAmount(),
+                pot.getAutoDepositAccountId(), pot.getCreatedAt(), pot.getUpdatedAt());
     }
 }

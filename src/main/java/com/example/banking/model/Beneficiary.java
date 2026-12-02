@@ -50,6 +50,15 @@ public class Beneficiary {
     @Column(nullable = false)
     private boolean verified;
 
+    /**
+     * When the user confirmed the details. "Verified" here means ONLY that
+     * the user confirmed the details are well-formed (see BeneficiaryService):
+     * SpringBank cannot check with the other bank that the account exists or
+     * belongs to the named person, so this is a user confirmation, never a
+     * bank verification.
+     */
+    private Instant verifiedAt;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -82,7 +91,9 @@ public class Beneficiary {
     public String getBankName() { return bankName; }
     public String getWiseTag() { return wiseTag; }
     public boolean isVerified() { return verified; }
+    public Instant getVerifiedAt() { return verifiedAt; }
     public Instant getCreatedAt() { return createdAt; }
 
     public void setVerified(boolean verified) { this.verified = verified; }
+    public void setVerifiedAt(Instant verifiedAt) { this.verifiedAt = verifiedAt; }
 }

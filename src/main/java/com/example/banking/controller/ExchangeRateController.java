@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.banking.dto.ExchangeRateResponse;
+import com.example.banking.dto.FxRateResponse;
 import com.example.banking.service.ExchangeRateService;
 
 @RestController
@@ -50,6 +51,15 @@ public class ExchangeRateController {
     @GetMapping("/currencies")
     public ResponseEntity<List<String>> currencies() {
         return ResponseEntity.ok(exchangeRateService.supportedCurrencies());
+    }
+
+    /** Live rates fetched in the last {@code days} days, newest first. The demo fallback never appears here. */
+    @GetMapping("/history")
+    public ResponseEntity<List<FxRateResponse>> history(
+            @RequestParam(defaultValue = "INR") String base,
+            @RequestParam(defaultValue = "USD") String target,
+            @RequestParam(defaultValue = "30") int days) {
+        return ResponseEntity.ok(exchangeRateService.getHistory(base, target, days));
     }
 
     public record ConvertResponse(

@@ -15,6 +15,7 @@ public record BeneficiaryResponse(
         String bankName,
         String wiseTag,
         boolean verified,
+        Instant verifiedAt,
         Instant createdAt
 ) {
 
@@ -22,6 +23,6 @@ public record BeneficiaryResponse(
         return new BeneficiaryResponse(
                 b.getId(), b.getNickname(), b.getLegalName(), b.getCurrency(), b.getCountry(),
                 b.getAccountNumber(), b.getIfsc(), b.getBankName(), b.getWiseTag(),
-                b.isVerified(), b.getCreatedAt());
+                b.isVerified(), b.getVerifiedAt(), b.getCreatedAt());
     }
 }
