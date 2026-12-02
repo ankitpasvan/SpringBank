@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +22,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.example.banking.exception.IdempotencyInProgressException;
 import com.example.banking.model.IdempotencyRecord;
+import com.example.banking.model.IdempotencyStatus;
 import com.example.banking.repository.IdempotencyRecordRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,11 +35,14 @@ class IdempotencyServiceTest {
     @Mock
     private IdempotencyRecordRepository idempotencyRecordRepository;
 
+    @Mock
+    private RedisClient redisClient;
+
     private IdempotencyService idempotencyService;
 
     @BeforeEach
     void setUp() {
-        idempotencyService = new IdempotencyService(idempotencyRecordRepository);
+        idempotencyService = new IdempotencyService(idempotencyRecordRepository, redisClient);
     }
 
     private IdempotencyRecord recordWithId(String id, String userId, String key, String fingerprint) {
@@ -57,7 +62,7 @@ class IdempotencyServiceTest {
         assertEquals(USER_ID, result.getUserId());
         assertEquals(KEY, result.getIdempotencyKey());
         assertEquals(FINGERPRINT, result.getRequestFingerprint());
-        assertEquals(com.example.banking.model.IdempotencyStatus.IN_PROGRESS, result.getStatus());
+        assertEquals(IdempotencyStatus.IN_PROGRESS, result.getStatus());
     }
 
     @Test
@@ -95,7 +100,7 @@ class IdempotencyServiceTest {
 
         IdempotencyRecord result = idempotencyService.claim(USER_ID, KEY, FINGERPRINT);
 
-        assertEquals(com.example.banking.model.IdempotencyStatus.COMPLETED, result.getStatus());
+        assertEquals(IdempotencyStatus.COMPLETED, result.getStatus());
         assertEquals("tx-99", result.getResultTransactionId());
         assertEquals("acc-receiver", result.getToAccountId());
         assertEquals(FINGERPRINT, result.getRequestFingerprint());
@@ -180,7 +185,7 @@ class IdempotencyServiceTest {
 
         idempotencyService.markCompleted("rec-1", "tx-1", "acc-2");
 
-        assertEquals(com.example.banking.model.IdempotencyStatus.COMPLETED, record.getStatus());
+        assertEquals(IdempotencyStatus.COMPLETED, record.getStatus());
         assertEquals("tx-1", record.getResultTransactionId());
         assertEquals("acc-2", record.getToAccountId());
         verify(idempotencyRecordRepository).save(record);
@@ -201,5 +206,42 @@ class IdempotencyServiceTest {
         idempotencyService.release("rec-1");
 
         verify(idempotencyRecordRepository).deleteById("rec-1");
+    }
+
+    // ---------- Redis fast-path (Phase 2) ----------
+
+    @Test
+    void claim_redisHit_returnsCompletedRecordWithoutTouchingDatabase() {
+        when(redisClient.get("idem:user-1:key-abc:fp-abc")).thenReturn(Optional.of("tx-99:acc-receiver"));
+
+        IdempotencyRecord result = idempotencyService.claim(USER_ID, KEY, FINGERPRINT);
+
+        assertEquals(IdempotencyStatus.COMPLETED, result.getStatus());
+        assertEquals("tx-99", result.getResultTransactionId());
+        assertEquals("acc-receiver", result.getToAccountId());
+        assertEquals(FINGERPRINT, result.getRequestFingerprint());
+        verify(idempotencyRecordRepository, never()).save(any(IdempotencyRecord.class));
+    }
+
+    @Test
+    void claim_corruptRedisValue_fallsThroughToDatabase() {
+        when(redisClient.get("idem:user-1:key-abc:fp-abc")).thenReturn(Optional.of("not-a-valid-value"));
+        when(idempotencyRecordRepository.save(any(IdempotencyRecord.class)))
+                .thenAnswer(inv -> recordWithId("rec-1", USER_ID, KEY, FINGERPRINT));
+
+        IdempotencyRecord result = idempotencyService.claim(USER_ID, KEY, FINGERPRINT);
+
+        assertEquals(IdempotencyStatus.IN_PROGRESS, result.getStatus());
+    }
+
+    @Test
+    void markCompleted_writesResultToRedis() {
+        IdempotencyRecord record = recordWithId("rec-1", USER_ID, KEY, FINGERPRINT);
+        when(idempotencyRecordRepository.findById("rec-1")).thenReturn(Optional.of(record));
+        when(idempotencyRecordRepository.save(any(IdempotencyRecord.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        idempotencyService.markCompleted("rec-1", "tx-1", "acc-2");
+
+        verify(redisClient).set("idem:user-1:key-abc:fp-abc", "tx-1:acc-2", Duration.ofHours(24));
     }
 }

@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
@@ -20,14 +21,16 @@ import org.springframework.stereotype.Service;
 import com.example.banking.dto.ExchangeRateResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 @Service
 public class ExchangeRateService {
 
     private static final Logger log = LoggerFactory.getLogger(ExchangeRateService.class);
-    private static final Duration CACHE_TTL = Duration.ofHours(1);
+    private static final Duration CACHE_TTL = Duration.ofMinutes(10);
     private static final Duration HTTP_TIMEOUT = Duration.ofSeconds(8);
     private static final BigDecimal DEMO_FEE_RATE = new BigDecimal("0.0049");
+    private static final String REDIS_KEY_PREFIX = "fx:rates:";
 
     // Fallback: 1 INR = X currency. 1 USD = 92.91 INR (verified 27 Nov 2026).
     private static final Map<String, BigDecimal> FALLBACK_PER_INR = Map.of(
@@ -42,11 +45,16 @@ public class ExchangeRateService {
 
     private static final List<String> SUPPORTED = List.of("INR", "USD", "EUR", "GBP", "AUD", "CAD", "SGD");
 
+    private final RedisClient redisClient;
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(HTTP_TIMEOUT)
             .build();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Map<String, CachedRates> cache = new ConcurrentHashMap<>();
+
+    public ExchangeRateService(RedisClient redisClient) {
+        this.redisClient = redisClient;
+    }
 
     public List<String> supportedCurrencies() {
         return SUPPORTED;
@@ -58,12 +66,22 @@ public class ExchangeRateService {
                 ? SUPPORTED.stream().filter(c -> !c.equals(cleanBase)).toList()
                 : symbols.stream().map(this::normalise).filter(SUPPORTED::contains).toList();
         String key = cleanBase + ":" + String.join(",", cleanSymbols);
+
+        // Redis first: one shared cache for every instance. The stored value
+        // carries its fetch timestamp, so a stale entry is never trusted.
+        ExchangeRateResponse fromRedis = readRedisCache(key, cleanBase);
+        if (fromRedis != null) {
+            return fromRedis;
+        }
+
+        // In-memory second: what this instance fetched before, while Redis is down.
         CachedRates cached = cache.get(key);
         if (cached != null && Instant.now().isBefore(cached.expiresAt())) {
             return new ExchangeRateResponse(cleanBase, cached.rates(), cached.fetchedAt(), cached.fallback(), cached.source());
         }
         ExchangeRateResponse fresh = fetchLive(cleanBase, cleanSymbols);
         cache.put(key, new CachedRates(fresh.rates(), fresh.fetchedAt(), fresh.fallback(), fresh.source(), Instant.now().plus(CACHE_TTL)));
+        writeRedisCache(key, fresh);
         return fresh;
     }
 
@@ -86,6 +104,51 @@ public class ExchangeRateService {
             return BigDecimal.ZERO;
         }
         return amount.multiply(DEMO_FEE_RATE).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private ExchangeRateResponse readRedisCache(String key, String base) {
+        Optional<String> json = redisClient.get(REDIS_KEY_PREFIX + key);
+        if (json.isEmpty()) {
+            return null;
+        }
+        try {
+            JsonNode root = objectMapper.readTree(json.get());
+            Map<String, BigDecimal> rates = new LinkedHashMap<>();
+            JsonNode ratesNode = root.get("rates");
+            if (ratesNode != null && ratesNode.isObject()) {
+                ratesNode.fields().forEachRemaining(entry ->
+                        rates.put(entry.getKey(), new BigDecimal(entry.getValue().asText())));
+            }
+            if (rates.isEmpty()) {
+                return null;
+            }
+            Instant fetchedAt = Instant.parse(root.get("fetchedAt").asText());
+            // Redis already expires the key after CACHE_TTL, so a hit is fresh;
+            // the timestamp check is a safety net for a stale hand-written key.
+            if (fetchedAt.plus(CACHE_TTL).isBefore(Instant.now())) {
+                return null;
+            }
+            boolean fallback = root.has("fallback") && root.get("fallback").asBoolean();
+            String source = root.has("source") ? root.get("source").asText() : "Redis cache";
+            return new ExchangeRateResponse(base, rates, fetchedAt, fallback, source);
+        } catch (Exception ex) {
+            log.warn("Ignoring unreadable FX cache entry for key {}: {}", key, ex.getMessage());
+            return null;
+        }
+    }
+
+    private void writeRedisCache(String key, ExchangeRateResponse response) {
+        try {
+            ObjectNode root = objectMapper.createObjectNode();
+            ObjectNode ratesNode = root.putObject("rates");
+            response.rates().forEach((currency, rate) -> ratesNode.put(currency, rate.toPlainString()));
+            root.put("fetchedAt", response.fetchedAt().toString());
+            root.put("fallback", response.fallback());
+            root.put("source", response.source());
+            redisClient.set(REDIS_KEY_PREFIX + key, objectMapper.writeValueAsString(root), CACHE_TTL);
+        } catch (Exception ex) {
+            log.warn("Could not write FX cache entry for key {}: {}", key, ex.getMessage());
+        }
     }
 
     private ExchangeRateResponse fetchLive(String base, List<String> symbols) {

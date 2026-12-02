@@ -1,6 +1,9 @@
-# Render blueprint: backend API + free PostgreSQL database.
+# Render blueprint: backend API + free PostgreSQL database + free Redis.
 # Apply from the Render dashboard (Blueprints -> New Blueprint Instance),
 # then set FRONTEND_URL below to your real Vercel URL in the dashboard.
+# Redis is a fast-path cache only (rate limits, JWT denylist, FX rates,
+# idempotency replays): the app works without it, falling back to the
+# database / in-memory behaviour, so a missing Redis never breaks a deploy.
 services:
   - type: web
     name: springbank-api
@@ -30,6 +33,22 @@ services:
         value: https://springbank.vercel.app
       - key: DDL_AUTO
         value: validate
+      - key: REDIS_HOST
+        fromService:
+          type: redis
+          name: springbank-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: redis
+          name: springbank-redis
+          property: port
+  - type: redis
+    name: springbank-redis
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
 
 databases:
   - name: springbank-db

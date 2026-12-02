@@ -2,17 +2,29 @@ package com.example.banking.service;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.example.banking.exception.RateLimitExceededException;
 
 
+@ExtendWith(MockitoExtension.class)
 class LoginRateLimiterTest {
+
+    @Mock
+    private RedisClient redisClient;
 
     @Test
     void allowsUpToMaxAttempts_thenBlocks() {
-        LoginRateLimiter limiter = new LoginRateLimiter(3, 60_000L);
+        LoginRateLimiter limiter = new LoginRateLimiter(redisClient, 3, 60_000L);
 
         limiter.checkAllowed("1.2.3.4");
         limiter.checkAllowed("1.2.3.4");
@@ -23,7 +35,7 @@ class LoginRateLimiterTest {
 
     @Test
     void differentIp_hasItsOwnBucket() {
-        LoginRateLimiter limiter = new LoginRateLimiter(2, 60_000L);
+        LoginRateLimiter limiter = new LoginRateLimiter(redisClient, 2, 60_000L);
 
         limiter.checkAllowed("1.2.3.4");
         limiter.checkAllowed("1.2.3.4");
@@ -35,7 +47,7 @@ class LoginRateLimiterTest {
 
     @Test
     void windowExpiry_freesTheBucket() throws InterruptedException {
-        LoginRateLimiter limiter = new LoginRateLimiter(1, 50L);
+        LoginRateLimiter limiter = new LoginRateLimiter(redisClient, 1, 50L);
 
         limiter.checkAllowed("1.2.3.4");
         assertThrows(RateLimitExceededException.class, () -> limiter.checkAllowed("1.2.3.4"));
@@ -47,7 +59,34 @@ class LoginRateLimiterTest {
 
     @Test
     void invalidConfiguration_isRejectedAtStartup() {
-        assertThrows(IllegalStateException.class, () -> new LoginRateLimiter(0, 60_000L));
-        assertThrows(IllegalStateException.class, () -> new LoginRateLimiter(3, 0L));
+        assertThrows(IllegalStateException.class, () -> new LoginRateLimiter(redisClient, 0, 60_000L));
+        assertThrows(IllegalStateException.class, () -> new LoginRateLimiter(redisClient, 3, 0L));
+    }
+
+    // ---------- Redis-backed counting (Phase 2) ----------
+
+    @Test
+    void rateLimit_usesRedisCounter_whenAvailable() {
+        LoginRateLimiter limiter = new LoginRateLimiter(redisClient, 3, 60_000L);
+        when(redisClient.increment(anyString(), any(Duration.class))).thenReturn(1L, 2L, 3L, 4L);
+
+        limiter.checkAllowed("1.2.3.4");
+        limiter.checkAllowed("1.2.3.4");
+        limiter.checkAllowed("1.2.3.4");
+
+        assertThrows(RateLimitExceededException.class, () -> limiter.checkAllowed("1.2.3.4"));
+    }
+
+    @Test
+    void rateLimit_fallsBackToMemory_whenRedisDown() {
+        // Redis returns null when unreachable: the in-memory window takes over.
+        LoginRateLimiter limiter = new LoginRateLimiter(redisClient, 3, 60_000L);
+        when(redisClient.increment(anyString(), any(Duration.class))).thenReturn(null);
+
+        limiter.checkAllowed("1.2.3.4");
+        limiter.checkAllowed("1.2.3.4");
+        limiter.checkAllowed("1.2.3.4");
+
+        assertThrows(RateLimitExceededException.class, () -> limiter.checkAllowed("1.2.3.4"));
     }
 }

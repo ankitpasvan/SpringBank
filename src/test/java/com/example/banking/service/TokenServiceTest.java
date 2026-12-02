@@ -6,13 +6,20 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.test.mock.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 
 import com.example.banking.exception.InvalidTokenException;
@@ -33,6 +40,11 @@ class TokenServiceTest {
 
     @Autowired
     private RevokedTokenRepository revokedTokenRepository;
+
+    // The denylist fast-path reads Redis; in these tests Redis is a mock that
+    // answers "miss" unless a test stubs a hit.
+    @MockitoBean
+    private RedisClient redisClient;
 
     @Test
     void createRefreshToken_storesOnlyTheHash() {
@@ -149,5 +161,22 @@ class TokenServiceTest {
         assertEquals(1, refreshTokenRepository.count());
         assertEquals(1, revokedTokenRepository.count());
         assertTrue(tokenService.isAccessTokenRevoked("live-jti"));
+    }
+
+    // ---------- Redis denylist fast-path (Phase 2) ----------
+
+    @Test
+    void revokeAccessToken_writesToRedisAndDatabase() {
+        tokenService.revokeAccessToken("jti-1", Instant.now().plusSeconds(3600));
+
+        verify(redisClient).set(eq("revoked:jti:jti-1"), eq("1"), any(Duration.class));
+        assertTrue(tokenService.isAccessTokenRevoked("jti-1"));
+    }
+
+    @Test
+    void isAccessTokenRevoked_redisHit_returnsTrueWithoutDatabase() {
+        when(redisClient.get("revoked:jti:jti-9")).thenReturn(Optional.of("1"));
+
+        assertTrue(tokenService.isAccessTokenRevoked("jti-9"));
     }
 }

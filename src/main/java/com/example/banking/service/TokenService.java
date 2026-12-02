@@ -3,6 +3,7 @@ package com.example.banking.service;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
@@ -32,15 +33,21 @@ public class TokenService {
 
     private static final Logger log = LoggerFactory.getLogger(TokenService.class);
 
+    // Redis key prefix for the access-token denylist fast-path.
+    private static final String DENYLIST_KEY_PREFIX = "revoked:jti:";
+
     private final RefreshTokenRepository refreshTokenRepository;
     private final RevokedTokenRepository revokedTokenRepository;
+    private final RedisClient redisClient;
     private final long refreshExpirationMs;
 
     public TokenService(RefreshTokenRepository refreshTokenRepository,
                         RevokedTokenRepository revokedTokenRepository,
+                        RedisClient redisClient,
                         @Value("${jwt.refresh-expiration-ms:604800000}") long refreshExpirationMs) {
         this.refreshTokenRepository = refreshTokenRepository;
         this.revokedTokenRepository = revokedTokenRepository;
+        this.redisClient = redisClient;
         if (refreshExpirationMs <= 0) {
             throw new IllegalStateException("jwt.refresh-expiration-ms must be a positive number of milliseconds");
         }
@@ -108,11 +115,19 @@ public class TokenService {
         log.info("Revoked {} refresh tokens for userId={}", tokens.size(), userId);
     }
 
-    /** Puts an access token's JTI on the denylist until the token would have expired. */
+    /**
+     * Puts an access token's JTI on the denylist until the token would have expired.
+     * Written to Redis (fast-path, TTL = the token's remaining life) AND to the
+     * database (record of truth) - either one alone is enough to reject the token.
+     */
     public void revokeAccessToken(String jti, Instant expiresAt) {
         if (jti == null || expiresAt == null) {
             // Tokens issued before Phase 1 carry no JTI; there is nothing to deny.
             return;
+        }
+        Duration remaining = Duration.between(Instant.now(), expiresAt);
+        if (!remaining.isNegative() && !remaining.isZero()) {
+            redisClient.set(DENYLIST_KEY_PREFIX + jti, "1", remaining);
         }
         if (!revokedTokenRepository.existsByJti(jti)) {
             revokedTokenRepository.save(new RevokedToken(jti, expiresAt));
@@ -120,9 +135,18 @@ public class TokenService {
         }
     }
 
-    /** True if this access token's JTI is on the denylist. */
+    /**
+     * True if this access token's JTI is on the denylist. Redis is checked first;
+     * on a Redis miss (or when Redis is down) the database decides.
+     */
     public boolean isAccessTokenRevoked(String jti) {
-        return jti != null && revokedTokenRepository.existsByJti(jti);
+        if (jti == null) {
+            return false;
+        }
+        if (redisClient.get(DENYLIST_KEY_PREFIX + jti).isPresent()) {
+            return true;
+        }
+        return revokedTokenRepository.existsByJti(jti);
     }
 
     /** Deletes expired refresh tokens and denylist entries that can no longer match a live token. */

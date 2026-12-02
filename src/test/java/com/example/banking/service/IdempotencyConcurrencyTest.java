@@ -58,6 +58,9 @@ class IdempotencyConcurrencyTest {
     @Mock
     private IdempotencyRecordRepository idempotencyRecordRepository;
 
+    @Mock
+    private RedisClient redisClient;
+
     @Test
     void concurrentDeposits_sameKey_executeFinancialOperationExactlyOnce() throws Exception {
         // Fake idempotency collection: unique (userId, key) enforced under one lock.
@@ -130,7 +133,7 @@ class IdempotencyConcurrencyTest {
             return Optional.ofNullable(tx);
         });
 
-        IdempotencyService idempotencyService = new IdempotencyService(idempotencyRecordRepository);
+        IdempotencyService idempotencyService = new IdempotencyService(idempotencyRecordRepository, redisClient);
         TransactionService transactionService = new TransactionService(accountBalanceRepository,
                 accountRepository, transactionRepository, idempotencyService);
 

@@ -28,6 +28,10 @@ class IdempotencyReleaseTest {
     @Autowired
     private IdempotencyRecordRepository idempotencyRecordRepository;
 
+    // The service's Redis fast-path is a mock here: it answers "miss" unless stubbed.
+    @org.springframework.boot.test.mock.mockito.MockitoBean
+    private RedisClient redisClient;
+
     @Autowired
     private PlatformTransactionManager transactionManager;
 
