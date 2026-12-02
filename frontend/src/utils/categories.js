@@ -3,6 +3,7 @@ import {
     Car,
     Clapperboard,
     HeartPulse,
+    PiggyBank,
     Receipt,
     ShoppingBag,
     Tag,
@@ -16,6 +17,12 @@ import {
 // whole engine, so every assignment is explainable and a description
 // change re-categorizes the transaction automatically.
 export const CATEGORIES = [
+    {
+        // Pot movements are identified by their description prefix, not by
+        // keywords: "Pot deposit: Holiday fund" must never fall through to
+        // Income or Other. First in the list so the prefix check below wins.
+        id: 'pots', label: 'Savings Pots', Icon: PiggyBank, color: '#0F766E', soft: '#E6F7F4', keywords: [],
+    },
     {
         id: 'food', label: 'Food & Dining', Icon: UtensilsCrossed, color: '#E8590C', soft: '#FFF1E6',
         keywords: ['restaurant', 'cafe', 'coffee', 'pizza', 'burger', 'food', 'grocer', 'supermarket', 'zomato', 'swiggy', 'dinner', 'lunch', 'breakfast', 'bakery', 'chai', 'biryani', 'snack'],
@@ -53,6 +60,12 @@ export const CATEGORIES = [
 
 export function categorizeTransaction(tx) {
     const desc = (tx?.description || '').toLowerCase()
+    // Pot movements are moves between the account and a pot — never spending
+    // or income — so they are caught by prefix before any keyword can claim
+    // them ("Holiday fund" must not become Food & Dining).
+    if (desc.startsWith('pot deposit:') || desc.startsWith('pot withdrawal:')) {
+        return CATEGORIES.find((c) => c.id === 'pots')
+    }
     for (const cat of CATEGORIES) {
         if (cat.keywords.some((k) => desc.includes(k))) return cat
     }

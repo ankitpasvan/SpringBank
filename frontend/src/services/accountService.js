@@ -36,6 +36,16 @@ export async function downloadStatement(accountId, { from, to, format }) {
     return { blob: data, filename }
 }
 
+// POST /api/accounts/{id}/statement/email?from=&to=&format=csv|pdf — emails the
+// same statement file to the account owner's registered email address.
+// -> { email, format, from, to, transactions }
+export async function emailStatement(accountId, { from, to, format }) {
+    const { data } = await api.post(`/accounts/${accountId}/statement/email`, null, {
+        params: { from, to, format },
+    })
+    return data
+}
+
 // The statement endpoint returns errors as a blob too — unwrap the JSON
 // message so the user sees the real reason (e.g. range over 366 days).
 export async function statementErrorMessage(error) {

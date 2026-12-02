@@ -6,7 +6,8 @@ import { listAccounts } from '@/services/accountService.js'
 import { listTransactions } from '@/services/transactionService.js'
 import { getErrorMessage } from '@/lib/api'
 import { formatDateTime, formatINR, isOutgoing } from '@/utils/format'
-import { CATEGORIES, categorizeTransaction, categoryById } from '@/utils/categories.js'
+import { categorizeTransaction, categoryById } from '@/utils/categories.js'
+import { budgetStatus, readBudgets, SPENDING_CATEGORIES, writeBudgets } from '@/utils/budgets.js'
 import { validateAmount } from '@/utils/validation.js'
 import Button from '@/components/common/Button.jsx'
 import Card from '@/components/common/Card.jsx'
@@ -43,21 +44,6 @@ function lastMonths(n) {
 
 const MONTHS = lastMonths(6)
 
-// Budgets cover spending only — income and transfers between accounts are
-// not something you budget for.
-const SPENDING_CATEGORIES = CATEGORIES.filter((c) => c.id !== 'income' && c.id !== 'transfers')
-
-function budgetStatus(spent, limit) {
-    const pct = limit > 0 ? (spent / limit) * 100 : 0
-    if (pct > 100) return { pct, label: 'Over budget', tone: 'red', note: `Over by ${formatINR(spent - limit)}` }
-    if (pct >= 100) return { pct, label: 'Limit reached', tone: 'amber', note: 'No room left this month' }
-    if (pct >= 80) return { pct, label: 'Approaching limit', tone: 'amber', note: `${formatINR(limit - spent)} left` }
-    return { pct, label: 'On track', tone: 'green', note: `${formatINR(limit - spent)} left` }
-}
-
-function budgetStorageKey(accountId) {
-    return `springbank_budgets_${accountId}`
-}
 const SELECT = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20'
 
 export default function InsightsPage() {
@@ -126,36 +112,23 @@ export default function InsightsPage() {
     // They don't sync to the account — the backend has no budget endpoint yet.
     useEffect(() => {
         if (!accountId) return
-        setBudgetsLoaded(false)
-        try {
-            const raw = localStorage.getItem(budgetStorageKey(accountId))
-            const parsed = raw ? JSON.parse(raw) : {}
-            const clean = {}
-            Object.entries(parsed || {}).forEach(([id, amount]) => {
-                if (typeof amount === 'number' && amount > 0 && SPENDING_CATEGORIES.some((c) => c.id === id)) {
-                    clean[id] = amount
-                }
-            })
-            setBudgets(clean)
-        } catch {
-            setBudgets({})
-        }
+        setBudgets(readBudgets(accountId))
         setBudgetsLoaded(true)
     }, [accountId])
 
     useEffect(() => {
         if (!budgetsLoaded || !accountId) return
-        try {
-            localStorage.setItem(budgetStorageKey(accountId), JSON.stringify(budgets))
-        } catch {
-            // Storage full or unavailable — budgets just won't persist.
-        }
+        writeBudgets(accountId, budgets)
     }, [budgets, budgetsLoaded, accountId])
 
     const stats = useMemo(() => {
         const rows = data.map((tx) => ({ tx, cat: categorizeTransaction(tx) }))
-        const outgoing = rows.filter(({ tx }) => isOutgoing(tx.type))
-        const incoming = rows.filter(({ tx }) => !isOutgoing(tx.type))
+        // Pot movements are moves between the account and a pot — not spending
+        // and not income — so they stay visible in the list below but never
+        // feed the money totals, the breakdown, or the biggest-expense card.
+        const money = rows.filter(({ cat }) => cat.id !== 'pots')
+        const outgoing = money.filter(({ tx }) => isOutgoing(tx.type))
+        const incoming = money.filter(({ tx }) => !isOutgoing(tx.type))
         const spent = outgoing.reduce((s, { tx }) => s + Number(tx.amount || 0), 0)
         const received = incoming.reduce((s, { tx }) => s + Number(tx.amount || 0), 0)
         const byCat = new Map()
@@ -408,7 +381,7 @@ export default function InsightsPage() {
                                         A category comes from the transaction&apos;s description — &ldquo;Rent&rdquo; is Bills &amp; Utilities, &ldquo;Uber&rdquo; is Transport, &ldquo;Salary&rdquo; is Income.
                                     </li>
                                     <li>Money you receive shows as Income; money you send or withdraw is spending.</li>
-                                    <li>Pot movements don&apos;t appear here yet — they aren&apos;t in your transaction history.</li>
+                                    <li>Pot deposits and withdrawals appear here as Savings Pots — moves between your account and a pot, not spending or income.</li>
                                 </ul>
                             </Card>
                         </div>

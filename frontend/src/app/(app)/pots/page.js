@@ -570,7 +570,7 @@ export default function PotsPage() {
                                     </p>
                                 )}
                                 <p className="text-xs leading-relaxed text-slate-500">
-                                    Pot movements don&apos;t show in your transaction history yet.
+                                    This shows in your transaction history as Savings Pots.
                                 </p>
                                 <Button type="submit" loading={submitting} className="w-full" size="lg">
                                     {modal.kind === 'add' ? 'Add money' : 'Withdraw'}

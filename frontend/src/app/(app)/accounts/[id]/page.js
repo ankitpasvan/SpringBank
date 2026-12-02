@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowDownLeft, ArrowUpRight, Copy, CreditCard, Download, ReceiptText, ShieldCheck } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Copy, CreditCard, Download, Mail, ReceiptText, ShieldCheck } from 'lucide-react'
 import { useToast } from '@/context/ToastContext.jsx'
-import { downloadStatement, getAccount, statementErrorMessage } from '@/services/accountService.js'
+import { downloadStatement, emailStatement, getAccount, statementErrorMessage } from '@/services/accountService.js'
 import { deposit, listTransactions, withdraw } from '@/services/transactionService.js'
 import { listAuditLogs } from '@/services/auditLogService.js'
 import { getErrorMessage, getErrorStatus } from '@/lib/api'
@@ -53,6 +53,7 @@ export default function AccountDetailPage() {
     const [stmtTo, setStmtTo] = useState(() => toISODate(new Date()))
     const [stmtFormat, setStmtFormat] = useState('csv')
     const [stmtBusy, setStmtBusy] = useState(false)
+    const [emailBusy, setEmailBusy] = useState(false)
     const [stmtError, setStmtError] = useState('')
 
     const load = useCallback(async () => {
@@ -176,6 +177,33 @@ export default function AccountDetailPage() {
         }
     }
 
+    const handleEmailStatement = async () => {
+        setStmtError('')
+        if (!stmtFrom || !stmtTo) {
+            setStmtError('Choose both a start and an end date.')
+            return
+        }
+        if (stmtFrom > stmtTo) {
+            setStmtError('The start date must be on or before the end date.')
+            return
+        }
+        const days = (new Date(stmtTo) - new Date(stmtFrom)) / 86400000 + 1
+        if (days > 366) {
+            setStmtError('Statements cover at most 366 days — pick a shorter range.')
+            return
+        }
+        setEmailBusy(true)
+        try {
+            const data = await emailStatement(id, { from: stmtFrom, to: stmtTo, format: stmtFormat })
+            toast.success(`Statement emailed to ${data.email}.`)
+        } catch (err) {
+            const unwrapped = await statementErrorMessage(err)
+            setStmtError(unwrapped || getErrorMessage(err))
+        } finally {
+            setEmailBusy(false)
+        }
+    }
+
     const copyId = async () => {
         try {
             await navigator.clipboard.writeText(account.id)
@@ -283,7 +311,7 @@ export default function AccountDetailPage() {
                     <Download className="h-5 w-5 text-brand-600" aria-hidden="true" />
                     Download statement
                 </h2>
-                <p className="mt-1 text-sm text-slate-600">Your official record for a date range — every transaction with the balance after each movement. Up to 366 days.</p>
+                <p className="mt-1 text-sm text-slate-600">Your official record for a date range — every transaction with the balance after each movement. Up to 366 days. Email sends the same file to your registered email address.</p>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
                         <label htmlFor="stmt-from" className="mb-1.5 block text-sm font-semibold text-ink">From</label>
@@ -301,8 +329,11 @@ export default function AccountDetailPage() {
                             ))}
                         </div>
                     </div>
-                    <div className="flex items-end">
+                    <div className="flex flex-col justify-end gap-2">
                         <Button onClick={handleStatement} loading={stmtBusy} className="w-full">Download {stmtFormat.toUpperCase()}</Button>
+                        <Button variant="secondary" onClick={handleEmailStatement} loading={emailBusy} className="w-full">
+                            <Mail className="h-4 w-4" aria-hidden="true" /> Email {stmtFormat.toUpperCase()}
+                        </Button>
                     </div>
                 </div>
                 {stmtError && <p className="mt-3 text-sm font-medium text-red-600">{stmtError}</p>}
