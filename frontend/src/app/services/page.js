@@ -93,7 +93,7 @@ export default function ServicesPage() {
             {/* Hero */}
             <section className="bg-ink text-white">
                 <div className="bg-dots">
-                    <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+                    <div className="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
                         <h1 className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Banking services, built on real APIs</h1>
                         <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
                             Each service below is provided by the SpringBank API. Select a service to open the

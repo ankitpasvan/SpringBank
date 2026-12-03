@@ -65,10 +65,14 @@ export default function ConverterPage() {
 
     return (
         <PublicLayout>
+            <section className="bg-ink text-white">
+                <div className="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Currency converter</h1>
+                    <p className="mt-3 max-w-2xl text-lg text-white/70">Convert between INR, USD, EUR, GBP, AUD, CAD and SGD at an indicative mid-market rate.</p>
+                </div>
+            </section>
             <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-                <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Currency converter</h1>
-                <p className="mt-3 max-w-2xl text-lg text-slate-600">Convert between INR, USD, EUR, GBP, AUD, CAD and SGD at an indicative mid-market rate.</p>
-                <div className="mt-10 grid gap-8 lg:grid-cols-2">
+                <div className="grid gap-8 lg:grid-cols-2">
                     <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-card">
                         <label className="block text-xs font-semibold text-slate-500" htmlFor="conv-amount">Amount</label>
                         <div className="mt-1 flex gap-2">

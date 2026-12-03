@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { Mail, Send } from 'lucide-react'
 import PublicLayout from '@/components/layout/PublicLayout.jsx'
+import MediaImage from '@/components/common/MediaImage.jsx'
+import { IMAGES } from '@/lib/site.js'
 
 const SUPPORT_EMAIL = 'ankitpasvan208@gmail.com'
 
@@ -32,12 +34,18 @@ export default function ContactPage() {
     return (
         <PublicLayout>
             <section className="bg-ink text-white">
-                <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-                    <h1 className="display-headline max-w-4xl">Contact SpringBank</h1>
-                    <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-                        Questions about SpringBank, or a problem to report? Send a message and it will reach
-                        the developer directly.
-                    </p>
+                <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:grid-cols-2 lg:px-8">
+                    <div>
+                        <h1 className="display-headline max-w-4xl">Contact SpringBank</h1>
+                        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
+                            Questions about SpringBank, or a problem to report? Send a message and it will reach
+                            the developer directly.
+                        </p>
+                    </div>
+                    <div className="relative">
+                        <MediaImage src={IMAGES.phoneBanking} alt="Banking from your phone" className="rounded-3xl border border-white/10 shadow-lift" imgClassName="aspect-[4/3] w-full object-cover" />
+                        <span className="absolute bottom-3 left-3 rounded-full bg-ink/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">ankitpasvan208@gmail.com</span>
+                    </div>
                 </div>
             </section>
 

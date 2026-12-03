@@ -8,7 +8,7 @@ import { useToast } from '@/context/ToastContext.jsx'
 import { listAccounts } from '@/services/accountService.js'
 import { transfer } from '@/services/transferService.js'
 import { getErrorMessage, getErrorStatus } from '@/lib/api'
-import { formatAmount, formatDateTime } from '@/utils/format'
+import { formatAmount, formatDateTime, formatINR } from '@/utils/format'
 import { validateAmount, validateDescription, validateUuid } from '@/utils/validation'
 import Card from '@/components/common/Card.jsx'
 import Button from '@/components/common/Button.jsx'
@@ -29,6 +29,7 @@ export default function TransferPage() {
     const [errors, setErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
     const [result, setResult] = useState(null)
+    const [draftNotice, setDraftNotice] = useState(null)
 
     useEffect(() => {
         async function load() {
@@ -36,6 +37,30 @@ export default function TransferPage() {
                 const list = await listAccounts()
                 setAccounts(list)
                 if (list.length > 0) setFromAccountId(list[0].id)
+                // A transfer draft from the AI assistant: prefill once, then
+                // forget it. The draft moves no money - the user reviews and
+                // confirms below, under the normal transfer rules.
+                const raw = window.localStorage.getItem('springbank_transfer_draft')
+                if (raw) {
+                    window.localStorage.removeItem('springbank_transfer_draft')
+                    try {
+                        const draft = JSON.parse(raw)
+                        const target = draft && list.find((a) => a.id === draft.toAccountId)
+                        if (target && draft.amount) {
+                            const from = list.find((a) => a.id !== draft.toAccountId)
+                            if (from) setFromAccountId(from.id)
+                            setForm({
+                                toAccountId: draft.toAccountId,
+                                amount: String(draft.amount),
+                                description: draft.description || '',
+                            })
+                            setDraftNotice(
+                                `Draft from your assistant: ${formatINR(draft.amount)} to ${draft.toName || 'your account'} — review and confirm below.`)
+                        }
+                    } catch {
+                        // A bad draft is ignored - the form stays blank.
+                    }
+                }
             } catch (err) {
                 toast.error(getErrorMessage(err))
             } finally {
@@ -109,6 +134,10 @@ export default function TransferPage() {
                     <li className={`rounded-full px-3 py-1.5 ${result ? 'bg-accent text-ink' : 'bg-mist text-slate-500'}`}>3 · Done</li>
                 </ol>
             </div>
+
+            {draftNotice && !result && (
+                <Alert type="info">{draftNotice}</Alert>
+            )}
 
             {accounts.length === 0 ? (
                 <Card>

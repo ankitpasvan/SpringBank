@@ -66,11 +66,12 @@ function LoginForm() {
     }
 
     return (
-        <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:py-16">
-            <h1 className="text-3xl font-extrabold tracking-tight">Welcome back</h1>
-            <p className="mt-2 text-slate-600">
+        <div className="min-h-dvh bg-ink text-white">
+            <div className="mx-auto flex max-w-md flex-col px-4 pb-16 pt-28 sm:pt-32">
+            <h1 className="text-3xl font-extrabold tracking-tight text-white">Welcome back</h1>
+            <p className="mt-2 text-white/70">
                 Log in to your SpringBank account. Don&apos;t have one yet?{' '}
-                <Link href="/register" className="font-semibold text-brand-700 hover:underline">
+                <Link href="/register" className="font-semibold text-brand-500 hover:underline">
                     Create an account
                 </Link>
             </p>
@@ -126,6 +127,7 @@ function LoginForm() {
                     For your security, sessions expire after one hour.
                 </p>
             </Card>
+            </div>
         </div>
     )
 }

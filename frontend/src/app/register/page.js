@@ -65,11 +65,12 @@ function RegisterForm() {
     }
 
     return (
-        <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:py-16">
-            <h1 className="text-3xl font-extrabold tracking-tight">Create your account</h1>
-            <p className="mt-2 text-slate-600">
+        <div className="min-h-dvh bg-ink text-white">
+            <div className="mx-auto flex max-w-md flex-col px-4 pb-16 pt-28 sm:pt-32">
+            <h1 className="text-3xl font-extrabold tracking-tight text-white">Create your account</h1>
+            <p className="mt-2 text-white/70">
                 Already have an account?{' '}
-                <Link href="/login" className="font-semibold text-brand-700 hover:underline">
+                <Link href="/login" className="font-semibold text-brand-500 hover:underline">
                     Log in
                 </Link>
             </p>
@@ -132,6 +133,7 @@ function RegisterForm() {
                     Registration creates your account. You will then log in with your email and password.
                 </p>
             </Card>
+            </div>
         </div>
     )
 }
