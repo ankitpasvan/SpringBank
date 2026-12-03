@@ -13,6 +13,7 @@ import {
     Menu,
     PiggyBank,
     ReceiptText,
+    Sparkles,
     Split,
     User,
     Users,
@@ -27,6 +28,7 @@ const NAV = [
     { to: '/accounts', label: 'Accounts', Icon: CreditCard },
     { to: '/transactions', label: 'Transactions', Icon: ReceiptText },
     { to: '/insights', label: 'Insights', Icon: ChartPie },
+    { to: '/assistant', label: 'Assistant', Icon: Sparkles },
     { to: '/splits', label: 'Split bills', Icon: Split },
     { to: '/transfer', label: 'Transfer money', Icon: ArrowLeftRight },
     { to: '/scheduled-transfers', label: 'Scheduled', Icon: CalendarClock },
@@ -97,6 +99,7 @@ export default function AppLayout({ children }) {
     const [drawerOpen, setDrawerOpen] = useState(false)
     const [navVisible, setNavVisible] = useState(true)
     const { user } = useAuth()
+    const pathname = usePathname()
 
     // Hide the header while scrolling down, show it again on scroll up.
     // Always visible at the top of the page and while the mobile drawer is open.
@@ -161,6 +164,17 @@ export default function AppLayout({ children }) {
                     {children}
                 </main>
             </div>
+            {/* Floating shortcut to the AI assistant - hidden on its own page. */}
+            {pathname !== '/assistant' && (
+                <Link
+                    href="/assistant"
+                    aria-label="Open AI assistant"
+                    className="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 text-sm font-bold text-white shadow-lift transition hover:bg-brand-700"
+                >
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                    Assistant
+                </Link>
+            )}
             <Toast />
         </div>
     )

@@ -14,10 +14,14 @@ const ROWS = [
 export default function PricingPage() {
     return (
         <PublicLayout>
+            <section className="bg-ink text-white">
+                <div className="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Pricing — no subscription, no hidden fees</h1>
+                    <p className="mt-3 max-w-2xl text-lg text-white/70">You only pay the fee shown before you confirm. Demo pricing below — no real money moves.</p>
+                </div>
+            </section>
             <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-                <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Pricing — no subscription, no hidden fees</h1>
-                <p className="mt-3 max-w-2xl text-lg text-slate-600">You only pay the fee shown before you confirm. Demo pricing below — no real money moves.</p>
-                <div className="mt-10 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
+                <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
                     <table className="w-full text-left text-sm">
                         <thead className="bg-mist text-xs uppercase tracking-wide text-slate-500">
                         <tr><th className="px-5 py-4">Item</th><th className="px-5 py-4">Fee</th><th className="px-5 py-4">Note</th></tr>

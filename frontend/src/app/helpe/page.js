@@ -17,15 +17,19 @@ export default function HelpPage() {
     const filtered = FAQS.filter((f) => (f.q + f.a).toLowerCase().includes(query.toLowerCase()))
     return (
         <PublicLayout>
+            <section className="bg-ink text-white">
+                <div className="mx-auto max-w-4xl px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Help centre</h1>
+                    <p className="mt-3 text-lg text-white/70">Search answers, or browse the questions below.</p>
+                    <input
+                        type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search help…" aria-label="Search help"
+                        className="mt-6 w-full rounded-full border border-slate-200 bg-white px-5 py-3 text-ink outline-none focus:border-brand-600"
+                    />
+                </div>
+            </section>
             <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
-                <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Help centre</h1>
-                <p className="mt-3 text-lg text-slate-600">Search answers, or browse the questions below.</p>
-                <input
-                    type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search help…" aria-label="Search help"
-                    className="mt-6 w-full rounded-full border border-slate-200 px-5 py-3 text-ink outline-none focus:border-brand-600"
-                />
-                <div className="mt-8 space-y-4">
+                <div className="space-y-4">
                     {filtered.length === 0 && <p className="rounded-2xl border border-slate-100 bg-white p-5 text-slate-600">No answers match “{query}”. Try a different word.</p>}
                     {filtered.map((f) => (
                         <details key={f.q} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">

@@ -47,9 +47,9 @@ export default function PublicLayout({ children }) {
 
     return (
         <div className="flex min-h-screen flex-col bg-white">
-            <header className={`sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur transition-transform duration-300 ${navVisible || open ? 'translate-y-0' : '-translate-y-full'}`}>
+            <header className={`fixed inset-x-0 top-0 z-40 bg-transparent transition-transform duration-300 ${navVisible || open ? 'translate-y-0' : '-translate-y-full'}`}>
                 <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                    <Logo />
+                    <Logo dark />
                     <nav className="hidden items-center gap-8 lg:flex" aria-label="Public">
                         {NAV_LINKS.map((l) => {
                             const active = pathname === l.href
@@ -60,27 +60,27 @@ export default function PublicLayout({ children }) {
                                     aria-current={active ? 'page' : undefined}
                                     data-active={active || undefined}
                                     className={`nav-link px-1 py-2 text-[15px] font-medium tracking-wide transition-colors duration-300 ${
-                                        active ? 'font-semibold text-ink' : 'text-slate-600 hover:text-ink'
+                                        active ? 'font-semibold text-white' : 'text-white/80 hover:text-white'
                                     }`}
                                 >
                                     {l.label}
                                 </Link>
                             )
                         })}
-                        <Link href="/login" className="nav-link ml-2 px-1 py-2 text-[15px] font-medium tracking-wide text-slate-600 transition-colors duration-300 hover:text-ink">Log in</Link>
+                        <Link href="/login" className="nav-link ml-2 px-1 py-2 text-[15px] font-medium tracking-wide text-white/80 transition-colors duration-300 hover:text-white">Log in</Link>
                         <Link href="/register" className="btn-press ml-1 rounded-full bg-accent px-5 py-2.5 text-sm font-bold tracking-wide text-ink shadow-card transition hover:bg-accentDark hover:text-white hover:shadow-lift">Create account</Link>
                     </nav>
-                    <button type="button" onClick={() => setOpen(!open)} className="rounded-full p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Toggle menu" aria-expanded={open}>
+                    <button type="button" onClick={() => setOpen(!open)} className="rounded-full p-2 text-white hover:bg-white/10 lg:hidden" aria-label="Toggle menu" aria-expanded={open}>
                         {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
                     </button>
                 </div>
                 {open && (
-                    <nav className="animate-fade-up border-t border-slate-100 px-4 py-3 lg:hidden" aria-label="Mobile">
+                    <nav className="animate-fade-up border-t border-white/10 bg-ink px-4 py-3 lg:hidden" aria-label="Mobile">
                         <div className="flex flex-col gap-1">
                             {NAV_LINKS.map((l) => (
-                                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={pathname === l.href ? 'page' : undefined} className={`rounded-xl px-3 py-2.5 text-[15px] font-medium transition ${pathname === l.href ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-ink'}`}>{l.label}</Link>
+                                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={pathname === l.href ? 'page' : undefined} className={`rounded-xl px-3 py-2.5 text-[15px] font-medium transition ${pathname === l.href ? 'bg-white/10 font-semibold text-white' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}>{l.label}</Link>
                             ))}
-                            <Link href="/login" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-[15px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-ink">Log in</Link>
+                            <Link href="/login" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-[15px] font-medium text-white/85 transition hover:bg-white/10 hover:text-white">Log in</Link>
                             <Link href="/register" onClick={() => setOpen(false)} className="mt-1 rounded-full bg-accent px-4 py-2.5 text-center text-sm font-bold tracking-wide text-ink transition hover:bg-accentDark hover:text-white">Create account</Link>
                         </div>
                     </nav>

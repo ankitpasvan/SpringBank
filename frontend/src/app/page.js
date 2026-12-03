@@ -20,7 +20,7 @@ import PublicLayout from '@/components/layout/PublicLayout.jsx'
 // Brex: dark hero + proof strip + alternating product volleys + audience segments.
 // Chime: one idea per section, plain language, FAQ that answers the hard questions.
 // Jupiter: product cards with imagery, tangible numbers, honest disclosure footer.
-// Every claim below is backed by the SpringBank backend (39 endpoints) —
+// Every claim below is backed by the SpringBank backend (40 endpoints) —
 // no cards, loans, investments, UPI or international payments are shown.
 const PRODUCTS = [
     {
@@ -75,8 +75,8 @@ const PRODUCTS = [
 ]
 
 const PROOF = [
-    { value: '39', label: 'API endpoints in the backend' },
-    { value: '13', label: 'Controllers, all secured' },
+    { value: '40', label: 'API endpoints in the backend' },
+    { value: '14', label: 'Controllers, all secured' },
     { value: '1 hour', label: 'JWT session length' },
     { value: '0', label: 'Fake features on this site' },
 ]
@@ -157,7 +157,7 @@ export default function LandingPage() {
             {/* Hero — Brex-style dark, Jupiter-style tangible, Chime-style plain */}
             <section className="bg-ink text-white">
                 <div className="bg-dots">
-                    <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:px-8">
+                    <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:grid-cols-2 lg:px-8">
                         <div>
                             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-bold text-white/80">
                                 <span className="h-2 w-2 rounded-full bg-brand-400" aria-hidden="true" />

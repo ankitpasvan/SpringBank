@@ -23,10 +23,10 @@ const COMPARE = [
 export default function ProductsPage() {
     return (
         <PublicLayout>
-            <section className="bg-lime-accent">
-                <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-                    <h1 className="display-headline max-w-4xl text-ink">Products, kept simple</h1>
-                    <p className="mt-6 max-w-2xl text-lg font-medium leading-relaxed text-ink/80">
+            <section className="bg-ink text-white">
+                <div className="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+                    <h1 className="display-headline max-w-4xl text-white">Products, kept simple</h1>
+                    <p className="mt-6 max-w-2xl text-lg font-medium leading-relaxed text-white/70">
                         Two account types. One dashboard. One clear history. Pick the account that fits,
                         or open both — it takes seconds.
                     </p>

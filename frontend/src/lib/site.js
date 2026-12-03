@@ -1,6 +1,6 @@
 // Single place for public-site content. Change a value here and every
 // public page updates. No backend data lives here — only what the
-// 39-endpoint Spring Boot backend actually supports.
+// 40-endpoint Spring Boot backend actually supports.
 
 // Video: leave empty until you add your own file at
 // public/videos/hero.mp4 — then set this to '/videos/hero.mp4'.
@@ -33,8 +33,8 @@ export const IMAGES = {
 
 // Real counts from the repo — not marketing claims.
 export const PUBLIC_STATS = [
-    { value: '39', label: 'API endpoints', text: 'Auth, accounts, deposits, withdrawals, transfers, scheduled transfers, beneficiaries, savings pots, FX rates, statements and audit logs — all live on the Spring Boot backend.' },
-    { value: '13', label: 'Controllers', text: 'Auth, Account, Transaction, Transfer, TransactionHistory, User, Beneficiary, SavingsPot, ExchangeRate, Health, Statement, AuditLog and ScheduledTransfer — one job each, cleanly layered.' },
+    { value: '40', label: 'API endpoints', text: 'Auth, accounts, deposits, withdrawals, transfers, scheduled transfers, beneficiaries, savings pots, FX rates, statements, audit logs and the AI assistant — all live on the Spring Boot backend.' },
+    { value: '14', label: 'Controllers', text: 'Auth, Account, Transaction, Transfer, TransactionHistory, User, Beneficiary, SavingsPot, ExchangeRate, Health, Statement, AuditLog, ScheduledTransfer and Assistant — one job each, cleanly layered.' },
     { value: '1 hr', label: 'JWT session', text: 'Every request is authenticated. Your token expires after one hour and you sign in again.' },
 ]
 

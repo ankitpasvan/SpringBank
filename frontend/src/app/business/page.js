@@ -11,11 +11,15 @@ const FEATURES = [
 export default function BusinessPage() {
     return (
         <PublicLayout>
+            <section className="bg-ink text-white">
+                <div className="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-xs font-bold text-brand-700">SpringBank Business — demo</span>
+                    <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">Banking for businesses<br />that work worldwide.</h1>
+                    <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/70">Send, receive and manage money in multiple currencies, invoice customers, and pay your team — all from one SpringBank Business account. Demo only, no real money moves.</p>
+                </div>
+            </section>
             <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-                <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-xs font-bold text-brand-700">SpringBank Business — demo</span>
-                <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl">Banking for businesses<br />that work worldwide.</h1>
-                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">Send, receive and manage money in multiple currencies, invoice customers, and pay your team — all from one SpringBank Business account. Demo only, no real money moves.</p>
-                <div className="mt-10 grid gap-5 md:grid-cols-3">
+                <div className="grid gap-5 md:grid-cols-3">
                     {FEATURES.map(({ Icon, title, text }) => (
                         <article key={title} className="rounded-2xl border border-slate-100 bg-white p-6 shadow-card">
                             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="h-5 w-5" aria-hidden="true" /></span>

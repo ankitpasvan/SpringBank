@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react'
 import PublicLayout from '@/components/layout/PublicLayout.jsx'
+import MediaImage from '@/components/common/MediaImage.jsx'
+import { IMAGES } from '@/lib/site.js'
 
 const VALUES = [
     { title: 'Clarity first', text: 'Every transaction shows the balance after it. No hidden numbers, no guessing where your money went.' },
@@ -12,13 +14,19 @@ export default function AboutPage() {
     return (
         <PublicLayout>
             <section className="bg-ink text-white">
-                <div className="mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-                    <h1 className="display-headline max-w-4xl">A digital banking application, built on Spring Boot</h1>
-                    <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-                        SpringBank provides accounts, deposits, withdrawals, transfers and transaction history
-                        through a Spring Boot API and a Next.js frontend. It is a demonstration application:
-                        it is not a licensed bank, and it holds no real money.
-                    </p>
+                <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:grid-cols-2 lg:px-8">
+                    <div>
+                        <h1 className="display-headline max-w-4xl">A digital banking application, built on Spring Boot</h1>
+                        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
+                            SpringBank provides accounts, deposits, withdrawals, transfers and transaction history
+                            through a Spring Boot API and a Next.js frontend. It is a demonstration application:
+                            it is not a licensed bank, and it holds no real money.
+                        </p>
+                    </div>
+                    <div className="relative">
+                        <MediaImage src={IMAGES.buildings} alt="Modern glass office buildings" className="rounded-3xl border border-white/10 shadow-lift" imgClassName="aspect-[4/3] w-full object-cover" />
+                        <span className="absolute bottom-3 left-3 rounded-full bg-ink/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">Java 21 · Spring Boot 4.1.1</span>
+                    </div>
                 </div>
             </section>
 
